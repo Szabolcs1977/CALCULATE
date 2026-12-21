@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<title>Árapály-előrejelző – kikötők, képletek, animáció, holdfogyatkozás</title>
+<meta name="claude:search" content="Magyar oktatóoldal az árapályról: 20 kikötő világtérképen, harmonikus állandók (New Yorknál és San Franciscóban hivatalos NOAA adatok), levezetés a gravitációs törvénytől, animáció a Föld, Hold és Nap helyzetéről holdfázisokkal és teljes holdfogyatkozások jelölésével. Külön animáció a szizígiaárról (nagydagály, összeadódó hatás) és a kvadratúraárról (kisdagály, kioltó hatás). Az animáció a Hold földközelségét és az ekliptikától való eltérését (csomópontok) is jelöli. Opcionális 3D nézet (three.js) a Földről, a Hold pályájáról és az árapály-dudorokról.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f8fb;--card:#fff;--tx:#14202e;--mut:#5b6b7c;--ac:#0b6fb8;--ac2:#d97a00;--bd:#dbe3ec;--water:#4aa3df;--land:#c9d3c0;--red:#c0392b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1720;--card:#17222e;--tx:#e6edf4;--mut:#94a5b6;--ac:#5db6f2;--ac2:#f2b24a;--bd:#2a3948;--water:#3a8fcc;--land:#34473a;--red:#ff7b6b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1720;--card:#17222e;--tx:#e6edf4;--mut:#94a5b6;--ac:#5db6f2;--ac2:#f2b24a;--bd:#2a3948;--water:#3a8fcc;--land:#34473a;--red:#ff7b6b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:900px;margin:0 auto;padding:18px 16px 48px}
+h1{font-size:1.8rem;margin:.2em 0}h2{font-size:1.25rem;margin:0 0 .5em;color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin:16px 0}
+.note{background:var(--bg);border:1px dashed var(--ac2);border-radius:10px;padding:8px 12px;font-size:.9rem}
+.f{font:1.1rem/1.5 Georgia,"Times New Roman",serif;background:var(--bg);border-left:4px solid var(--ac);padding:8px 12px;margin:8px 0;overflow-x:auto;white-space:nowrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}}
+select,input[type=date]{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+input[type=range]{width:100%}
+button,a.btn{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:.95rem;cursor:pointer;text-decoration:none;display:inline-block}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+svg{width:100%;height:auto;display:block}
+.mk{cursor:pointer}.mk circle{fill:var(--ac2);stroke:#fff;stroke-width:.6}.mk.off circle{fill:#2e9e5b}.mk.on circle{fill:#e03c3c;r:3.6}
+details{border:1px solid var(--bd);border-radius:10px;padding:6px 12px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem}td,th{padding:4px 6px;border-bottom:1px solid var(--bd);text-align:left}td:last-child,th:last-child{text-align:right}
+.v{color:var(--ac2);font-weight:700}small{color:var(--mut)}
+.badge{display:inline-block;border-radius:999px;padding:1px 10px;font-size:.85rem;font-weight:600;border:1px solid var(--bd)}
+.ok{background:#2e9e5b;color:#fff;border-color:#2e9e5b}.est{background:var(--bg);color:var(--ac2);border-color:var(--ac2)}
+.ecl{border-radius:10px;padding:8px 12px;margin:8px 0;border:1px solid var(--bd)}.ecl.vis{border-color:var(--red);background:rgba(192,57,43,.12)}
+tr.er{cursor:pointer}tr.er:hover{background:var(--bg)}
+</style>
+</head>
+<body>
+<main>
+<h1>🌊 Árapály-előrejelző kikötőkre</h1>
+<p>Válassz kikötőt, nézd végig a levezetést a gravitációs törvénytől a vízszintig, majd játszd le, ahogy a Föld, a Hold és a Nap mozgása létrehozza a dagályt és az apályt. Az animáció a holdfázisokat és a teljes holdfogyatkozásokat is jelöli.</p>
+<p class="note">⚠️ Oktatási modell, nem navigációs előrejelzés. <b>Hivatalos harmonikus állandók (NOAA CO-OPS) csak New Yorkhoz és San Franciscóhoz vannak beépítve</b> (zöld pont a térképen). A többi 18 kikötő állandói <b>szemléltető becslések</b> (narancs pont). A Hold és a Nap helyzete valós csillagászati képletekből, a teljes holdfogyatkozások időpontjai a NASA katalógusából származnak. Időpontok: UTC.</p>
+
+<section class="card">
+<h2>1. Kikötőválasztás</h2>
+<div class="row"><label for="sel">Kikötő:</label><select id="sel"></select></div>
+<svg id="map" viewBox="0 10 360 140" role="img" aria-label="Világtérkép kikötőkkel"></svg>
+<div class="grid"><table id="info"></table><div><div id="type"></div><div class="row"><a id="gm" class="btn" target="_blank" rel="noopener">Megnyitás a Google Térképen</a><button type="button" id="goct">Az összetevők magyarázata</button></div></div></div>
+</section>
+
+<section class="card">
+<h2>2. Levezetés lépésről lépésre</h2>
+<details open><summary>1. lépés – Newton gravitációs törvénye</summary>
+<div class="f">F = G · m<sub>1</sub> · m<sub>2</sub> / r²</div><div class="f">a = G · M / r²</div>
+<p>A vonzás a tömeggel egyenesen, a távolság négyzetével fordítottan arányos. G = 6,674·10<sup>-11</sup> N·m²/kg².</p></details>
+<details><summary>2. lépés – Az árapályerő a gravitáció különbsége</summary>
+<div class="f">a<sub>á</sub> = GM/(d−R)² − GM/d² ≈ 2GMR/d³</div>
+<p>A Föld Hold felőli oldalán a víz erősebben vonzódik, mint a Föld közepe, a túloldalon gyengébben. A különbség két dudort húz ki, egyet a Hold felé, egyet az ellenkező oldalon. A d³ miatt a Hold árapályhatása kb. 2,2-szerese a Napénak.</p></details>
+<details><summary>3. lépés – A Föld forog, a dudor „áll”</summary>
+<p>A Föld 24 óra alatt fordul körbe a dudorok alatt, a Hold közben tovább halad a pályáján, ezért az árapály periódusa 12,42 óra (a Hold ≈ 50 percet késik naponta). Az egyes hullámokat összetevőknek (konstituenseknek) hívjuk:</p>
+<div class="tw"><table><tr><th>Jel</th><th>Eredet</th><th>Periódus</th></tr><tr><td>M2</td><td>a Hold fő félnapos hatása</td><td>12,42 h</td></tr><tr><td>S2</td><td>a Nap fő félnapos hatása</td><td>12,00 h</td></tr><tr><td>N2</td><td>a Hold ellipszispályája (földközel/földtávol)</td><td>12,66 h</td></tr><tr><td>K2</td><td>a Hold és a Nap deklinációja, félnapos</td><td>11,97 h</td></tr><tr><td>K1, O1, P1, Q1</td><td>napi összetevők (deklináció)</td><td>23,93 / 25,82 / 24,07 / 26,87 h</td></tr></table></div></details>
+<details><summary>4. lépés – Szögek, késés, csomópontok</summary>
+<div class="f">h(t) = Z₀ + Σ f<sub>i</sub> · H<sub>i</sub> · cos( V<sub>0i</sub>(t) + u<sub>i</sub> − G<sub>i</sub> )</div>
+<p>H az összetevő amplitúdója, G a helyi fáziskésése (Greenwichhez viszonyítva). V<sub>0</sub> a Hold és a Nap mean helyzetéből számolt „csillagászati szög” (pl. M2: 2T − 2s + 2h), f és u pedig a Hold pályasíkjának 18,6 éves ingadozását (csomóvonal-forgás) korrigálja. Ez a hivatalos módszer, amit a NOAA is használ.</p></details>
+<details id="st5"><summary>5. lépés – A kiválasztott kikötő összetevői</summary>
+<p id="dn" class="v"></p>
+<p><b>Hogyan olvasd a táblázatot?</b> A <b>H</b> az összetevő amplitúdója: ennyivel emeli vagy süllyeszti a vízszintet méterben. Minél nagyobb, annál nagyobb szerepe van a kikötő árapályában. A <b>relatív méret</b> az M2-höz viszonyított arány, ebből látszik, melyik hatás számít. A <b>G</b> a fáziskésés fokban: megmutatja, mikor ér a hullám a csúcsára az elméleti szinthez képest (az M2-nél 30° ≈ 1 óra, 360° = egy teljes periódus).</p>
+<div class="tw"><table id="ct"></table></div>
+<p id="cx"></p></details>
+<details><summary>6. lépés – Holdfogyatkozás</summary>
+<p>Teliholdkor a Nap, a Föld és a Hold csak akkor áll egy vonalban, ha a Hold épp a pályasíkja és az ekliptika metszéspontja (csomópont) közelében van. Ekkor a Hold belép a Föld árnyékába (umbra). <b>Teljes</b> a fogyatkozás, ha a Hold teljesen az umbrában van; ez a „vérhold”. A szizígiaár ilyenkor is erős, mert a Nap és a Hold egy vonalban húz. A fogyatkozást csak ott látni, ahol a Hold a horizont felett van, ezért az oldal kikötőnként megmutatja, látszik-e.</p></details>
+</section>
+
+<section class="card">
+<h2>3. Teljes holdfogyatkozások (NASA-adatok)</h2>
+<p><small>Kattints egy sorra, és az animáció az adott fogyatkozásra ugrik.</small></p>
+<div class="tw"><table id="et"></table></div>
+</section>
+
+<section class="card" id="sn">
+<h2>4. Szizígia és kvadratúra: mikor adódik össze a Hold és a Nap hatása?</h2>
+<p>Mind a Hold, mind a Nap <b>két dudort</b> húz ki a vízburokban: egyet felé, egyet a vele ellentétes oldalon. Ha a két dudor tengelye egybeesik, a hatások összeadódnak. Ez <b>újholdkor</b> (a Hold a Nap felőli oldalon) és <b>teliholdkor</b> (a Hold a túloldalon) is így van: ez a szizígiaár, vagyis a nagydagály. Negyedholdkor a Nap dudora a Hold apályára esik, és részben kioltja: ez a kvadratúraár, azaz a kisdagály.</p>
+<div class="f">A = √( M² + S² + 2·M·S·cos 2θ ), M = 2,2 &nbsp; S = 1,0</div>
+<p><small>θ a Nap–Föld–Hold szög (újholdkor 0°, teliholdkor 180°, negyedkor 90°). Újholdnál és teliholdnál is cos 2θ = 1, ezért A = M + S = 3,2. Negyedkor cos 2θ = −1, ezért A = M − S = 1,2. A kettő aránya kb. 2,7.</small></p>
+<div class="row"><label><input type="checkbox" id="snsun" checked> A Nap hatása bekapcsolva</label><button id="snplay" type="button">▶ Lejátszás</button><button type="button" class="snb" data-a="0">🌑 Újhold</button><button type="button" class="snb" data-a="7.38">🌓 Első negyed</button><button type="button" class="snb" data-a="14.77">🌕 Telihold</button><button type="button" class="snb" data-a="22.15">🌗 Utolsó negyed</button></div>
+<input type="range" id="sna" min="0" max="29.53" step="0.05" value="0" aria-label="Holdkor (nap)">
+<p><b id="snt"></b></p>
+<div class="grid"><svg id="snsvg" viewBox="0 0 360 360" role="img" aria-label="A Hold és a Nap dudorainak összeadódása"></svg>
+<div><div style="background:var(--bd);border-radius:8px;height:18px"><div id="snbar" style="height:100%;border-radius:8px;background:var(--ac);width:0%"></div></div><small>Eredő árapály-amplitúdó (0 – 3,2 egység)</small>
+<svg id="snch" viewBox="0 0 400 210" role="img" aria-label="Az árapály-amplitúdó egy holdhónap alatt"></svg><small>A vízszintes szaggatott vonal csak a Hold hatása (2,2). A folytonos görbe a Nap hozzájárulásával adja ki a nagy- és kisdagály váltakozását.</small></div></div>
+<small>Az ábra a Hold felől: a szürke szaggatott alakzat csak a Hold, a sárga csak a Nap dudora, a kék az eredő vízburok (a méretek eltúlozva). A valóságban a csúcs általában 1–2 nappal a pontos egy vonalba állás után jön, mert az óceán tehetetlen.</small>
+</section>
+
+<section class="card" id="anim">
+<h2>5. Animáció: Föld – Hold – Nap</h2>
+<div class="row">
+<label>Kezdő nap (UTC): <input type="date" id="d0"></label>
+<label>Hossz: <select id="dur"><option>1</option><option>2</option><option selected>3</option><option>5</option><option>7</option></select> nap</label>
+<label>Sebesség: <select id="spd"><option value="1">1 óra/s</option><option value="3" selected>3 óra/s</option><option value="6">6 óra/s</option><option value="12">12 óra/s</option></select></label>
+<button id="play" type="button">▶ Lejátszás</button><button id="b3" type="button">🧊 3D nézet</button>
+</div>
+<input type="range" id="tm" min="0" max="4320" step="10" value="0" aria-label="Idő">
+<p><b id="when"></b> – <span id="astro"></span></p>
+<div id="eb"></div>
+<div class="grid"><svg id="sp" viewBox="0 0 360 360" role="img" aria-label="Föld, Hold és Nap felülnézetből"></svg>
+<div><svg id="ch" viewBox="0 0 400 260" role="img" aria-label="Vízszintgörbe holdfázisokkal"></svg><div id="pl"></div><svg id="ch2" viewBox="0 0 400 200" role="img" aria-label="A Hold távolsága és az ekliptikától való eltérése"></svg><small>Piros pont: a kikötő a Földön. Kék vízburok: a Hold és a Nap vonzásából (eltúlozva). A Hold világos fele a Nap felé néz. Az ábra nem méretarányos, a Hold távolságának változása a felülnézeten ötszörösen túlzott. A holdfázisok időpontja ±1 óra pontosságú. <b>Földközelben</b> (kb. 357 000 km) a Hold árapályereje a d³ miatt akár 20–25%-kal nagyobb az átlagosnál. A β a Hold szögtávolsága az ekliptikától (legfeljebb ≈ 5,1°). A <b>csomópontoknál</b> (β = 0) lehet holdfogyatkozás teliholdkor, illetve napfogyatkozás újholdkor.</small></div></div>
+<div id='v3' style='display:none;margin-top:12px'><div id='v3c' style='width:100%;height:420px;border:1px solid var(--bd);border-radius:10px;background:#0b1220;color:#fff;touch-action:none;overflow:hidden'><p style='padding:12px'>3D nézet betöltése…</p></div>
+<div class='row'><label>Nagyítás <input type='range' id='z3' min='6' max='30' step='0.5' value='15'></label></div>
+<small>Húzással forgatható. Kék héj: az óceáni árapály-dudorok (a Hold és a Nap vonzásából, eltúlozva), a dudor tengelye a deklináció miatt kibillen az egyenlítőből. Szürke gömb: a Hold, sárga gömb: a Nap iránya. Sárga gyűrű: az ekliptika síkja, kék gyűrű: a Föld egyenlítője, szürke vonal: a Hold pályája (ahol átmegy a sárga gyűrűn, ott a csomópont). Sötét henger: a Föld árnyéka (a Hold vörösre sötétedik, ha teljesen belép). Piros pont: a kikötő. Méretek és távolságok nem valósághűek. A 3D nézet a three.js-t a cdnjs-ről tölti be, ehhez internetkapcsolat kell.</small></div>
+</section>
+</main>
+<script>
+(function(){
+var D2R=Math.PI/180,EPS=23.439*D2R,J2000=Date.UTC(2000,0,1,12);
+function $(i){return document.getElementById(i)}
+function num(x,n){return x.toFixed(n).replace(".",",")}
+function mod(x,m){return((x%m)+m)%m}
+function iso(ms){return new Date(ms).toISOString().slice(0,16).replace("T"," ")}
+var FT=0.3048;
+var CD={M2:"A Hold fő félnapos hatása: naponta két dagály és két apály (12,42 óra). Általában a legnagyobb összetevő.",S2:"A Nap fő félnapos hatása (12,00 óra). Az M2-vel együtt adja a nagy- és kisdagály váltakozását.",N2:"A Hold ellipszispályája miatti javítás (12,66 óra): földközelben nagyobb, földtávolban kisebb a dagály.",K2:"A Hold és a Nap deklinációja miatti félnapos javítás (11,97 óra), az S2 finomítása.",K1:"Napi összetevő (23,93 óra) a Nap és a Hold deklinációjából. Emiatt lehet a két napi dagály különböző magas, vagy napi csak egy dagály.",O1:"Napi összetevő (25,82 óra), főleg a Hold deklinációjából. A K1-gyel együtt adja a vegyes és napi dagályokat.",P1:"Napi összetevő (24,07 óra) a Nap deklinációjából, a K1 párja.",Q1:"Napi összetevő (26,87 óra) a Hold ellipszispályájából, az O1 finomítása."};
+// n=név, c=ország, la/lo, M,S,H,D,g = becsült paraméterek; o = hivatalos állandók [összetevő, amplitúdó m, G fok]
+var P=[
+{n:"Burntcoal Head (Fundy-öböl)",c:"Kanada",la:45.35,lo:-64,M:5.8,S:1.1,H:0.5,D:0.2,g:100},
+{n:"Avonmouth (Bristol-csatorna)",c:"Egyesült Királyság",la:51.5,lo:-2.7,M:4.3,S:1.4,H:6.4,D:0.1,g:90},
+{n:"Saint-Malo",c:"Franciaország",la:48.65,lo:-2,M:4.0,S:1.5,H:6,D:0.1,g:90},
+{n:"Dover",c:"Egyesült Királyság",la:51.1,lo:1.3,M:2.2,S:0.7,H:11.2,D:0.1,g:90},
+{n:"Hamburg",c:"Németország",la:53.55,lo:9.97,M:1.2,S:0.3,H:11.8,D:0.05,g:90},
+{n:"Rotterdam",c:"Hollandia",la:51.9,lo:4.1,M:0.8,S:0.2,H:1,D:0.05,g:90},
+{n:"Reykjavík",c:"Izland",la:64.15,lo:-21.9,M:1.5,S:0.5,H:4.5,D:0.1,g:90},
+{n:"Boston",c:"USA",la:42.35,lo:-71.05,M:1.3,S:0.2,H:11.4,D:0.1,g:90},
+{n:"New York (The Battery)",c:"USA",la:40.70,lo:-74.01,src:"NOAA CO-OPS 8518750",
+ o:[["M2",2.201*FT,18.2],["S2",0.42*FT,42.9],["N2",0.512*FT,0.5],["K2",0.118*FT,44.5],["K1",0.338*FT,178.5],["O1",0.167*FT,176.3],["P1",0.108*FT,178.8],["Q1",0.036*FT,196.6]]},
+{n:"San Francisco",c:"USA",la:37.81,lo:-122.47,src:"NOAA CO-OPS 9414290",
+ o:[["M2",1.89*FT,208.2],["S2",0.449*FT,216.2],["N2",0.4*FT,183.2],["K2",0.131*FT,206.0],["K1",1.214*FT,225.4],["O1",0.755*FT,208.4],["P1",0.374*FT,222.1],["Q1",0.135*FT,202.4]]},
+{n:"Anchorage",c:"USA (Alaszka)",la:61.2,lo:-149.9,M:3.0,S:0.9,H:1.8,D:0.4,g:250},
+{n:"Rio de Janeiro",c:"Brazília",la:-22.9,lo:-43.2,M:0.35,S:0.15,H:3,D:0.15,g:120},
+{n:"Fokváros",c:"Dél-afrikai Köztársaság",la:-33.9,lo:18.4,M:0.6,S:0.2,H:3,D:0.1,g:120},
+{n:"Mumbai",c:"India",la:18.95,lo:72.85,M:1.4,S:0.5,H:4.5,D:0.3,g:270},
+{n:"Szingapúr",c:"Szingapúr",la:1.3,lo:103.85,M:0.8,S:0.3,H:3,D:0.5,g:40},
+{n:"Incshon",c:"Dél-Korea",la:37.45,lo:126.6,M:3.0,S:1.0,H:9.5,D:0.25,g:120},
+{n:"Tokió",c:"Japán",la:35.65,lo:139.8,M:0.45,S:0.2,H:11.5,D:0.3,g:100},
+{n:"Sydney",c:"Ausztrália",la:-33.85,lo:151.2,M:0.45,S:0.15,H:8.5,D:0.1,g:100},
+{n:"Velence",c:"Olaszország",la:45.43,lo:12.33,M:0.25,S:0.14,H:8,D:0.2,g:70},
+{n:"Kiel (Balti-tenger)",c:"Németország",la:54.33,lo:10.15,M:0.03,S:0.01,H:0,D:0.01,g:90}
+];
+// NASA: teljes holdfogyatkozások [legnagyobb fázis UTC ms, teljesség hossza perc]
+var E=[
+[Date.UTC(2026,2,3,11,33,43),58.3],[Date.UTC(2028,11,31,16,52,3),71],[Date.UTC(2029,5,26,3,22,5),101.9],[Date.UTC(2029,11,20,22,41,55),54],
+[Date.UTC(2032,3,25,15,13,31),66],[Date.UTC(2032,9,18,19,2,20),47],[Date.UTC(2033,3,14,19,12,31),49],[Date.UTC(2033,9,8,10,55,3),79]
+];
+var cur=0,tMin=0,playing=false,last=0,series=[],ymax=1,phs=[],rmS=[],bS=[],pgE=[],ndE=[];
+// --- térkép
+var land=[
+[[-168,66],[-140,70],[-95,72],[-80,68],[-62,60],[-55,52],[-66,44],[-76,35],[-81,25],[-90,29],[-97,26],[-105,22],[-117,32],[-124,40],[-125,49],[-140,60]],
+[[-80,9],[-60,10],[-50,0],[-35,-7],[-40,-22],[-58,-38],[-66,-55],[-74,-50],[-72,-30],[-81,-5]],
+[[-10,36],[-9,43],[-2,48],[5,52],[10,57],[20,60],[30,70],[60,70],[100,77],[140,72],[180,68],[170,60],[140,52],[130,40],[122,30],[120,22],[108,18],[104,10],[100,2],[95,16],[88,22],[80,10],[73,18],[67,25],[57,26],[50,30],[35,32],[26,37],[15,40],[5,43]],
+[[-17,21],[-10,35],[10,37],[32,31],[44,12],[51,12],[40,-15],[35,-25],[20,-35],[12,-18],[9,4],[-8,5],[-17,14]],
+[[114,-22],[122,-18],[137,-12],[143,-11],[153,-26],[147,-38],[135,-35],[115,-34]],
+[[-52,60],[-20,70],[-20,82],[-60,82],[-70,76]],[[-9,50],[-3,50],[1,52],[-2,57],[-6,58],[-6,54]]
+];
+var m="";land.forEach(function(p){m+='<polygon fill="var(--land)" stroke="var(--bd)" stroke-width=".4" points="'+p.map(function(q){return(q[0]+180)+","+(90-q[1])}).join(" ")+'"/>'});
+P.forEach(function(p,i){m+='<g class="mk'+(p.o?' off':'')+'" data-i="'+i+'"><title>'+p.n+'</title><circle cx="'+(p.lo+180)+'" cy="'+(90-p.la)+'" r="2.6"/></g>'});
+$("map").innerHTML=m+'<text id="ml" font-size="6" fill="var(--tx)" text-anchor="middle"></text>';
+$("sel").innerHTML=P.map(function(p,i){return'<option value="'+i+'">'+p.n+' – '+p.c+(p.o?' ✔':'')+'</option>'}).join("");
+$("map").addEventListener("click",function(e){var g=e.target.closest(".mk");if(g)setPort(+g.getAttribute("data-i"))});
+$("sel").addEventListener("change",function(){setPort(+this.value)});
+// --- csillagászat
+function astro(ms){
+ var d=(ms-J2000)/86400000;
+ var L=280.460+0.9856474*d,g=(357.528+0.9856003*d)*D2R;
+ var ls=L+1.915*Math.sin(g)+0.020*Math.sin(2*g),rs=1.00014-0.01671*Math.cos(g);
+ var Lm=218.316+13.176396*d,Mm=(134.963+13.064993*d)*D2R,Dd=(Lm-L)*D2R,F=(93.272+13.22935*d)*D2R;
+ var lm=Lm+6.289*Math.sin(Mm)+1.274*Math.sin(2*Dd-Mm)+0.658*Math.sin(2*Dd)+0.214*Math.sin(2*Mm)-0.186*Math.sin(g)-0.114*Math.sin(2*F);
+ var rm=385001-20905*Math.cos(Mm)-3699*Math.cos(2*Dd-Mm)-2956*Math.cos(2*Dd);
+ var bm=5.13*Math.sin(F)+0.28*Math.sin(Mm+F)+0.28*Math.sin(Mm-F)+0.17*Math.sin(2*Dd-F);
+ return{d:d,ls:ls,lm:lm,rs:rs,rm:rm,bm:bm};
+}
+function alt(p,a,lonEcl){
+ var lam=lonEcl*D2R,ra=Math.atan2(Math.sin(lam)*Math.cos(EPS),Math.cos(lam)),dec=Math.asin(Math.sin(EPS)*Math.sin(lam));
+ var H=(280.46061837+360.98564736629*a.d+p.lo)*D2R-ra,ph=p.la*D2R;
+ return Math.asin(Math.sin(ph)*Math.sin(dec)+Math.cos(ph)*Math.cos(dec)*Math.cos(H))/D2R;
+}
+// --- harmonikus állandók
+function cons(p){
+ if(p.o)return p.o;
+ var gM=mod(28.984*p.H-2*p.lo,360),gS=mod(30*p.H-2*p.lo,360);
+ return[["M2",p.M,gM],["S2",p.S,gS],["N2",0.19*p.M,mod(gM-10,360)],["K1",0.6*p.D,p.g],["O1",0.4*p.D,mod(p.g-35,360)]];
+}
+function height(p,ms){
+ var d=(ms-J2000)/86400000,T=15*mod(ms/3600000,24)+180;
+ var s=218.3165+13.17639648*d,h=280.4661+0.98564736*d,pp=83.3535+0.11140353*d,N=(125.0445-0.05295377*d)*D2R;
+ var c1=Math.cos(N),c2=Math.cos(2*N),c3=Math.cos(3*N),s1=Math.sin(N),s2=Math.sin(2*N),s3=Math.sin(3*N);
+ var M2=[1.0004-0.0373*c1+0.0002*c2,-2.14*s1],O1=[1.0089+0.1871*c1-0.0147*c2+0.0014*c3,10.8*s1-1.34*s2+0.19*s3];
+ var FU={M2:M2,N2:M2,S2:[1,0],P1:[1,0],O1:O1,Q1:O1,
+  K1:[1.006+0.115*c1-0.0088*c2+0.0006*c3,-8.86*s1+0.68*s2-0.07*s3],
+  K2:[1.0241+0.2863*c1+0.0083*c2-0.0015*c3,-17.74*s1+0.68*s2-0.04*s3]};
+ var V={M2:2*T-2*s+2*h,S2:2*T,N2:2*T-3*s+2*h+pp,K2:2*T+2*h,K1:T+h-90,O1:T-2*s+h+90,P1:T-h+90,Q1:T-3*s+h+pp+90};
+ var sum=0;cons(p).forEach(function(c){var f=FU[c[0]];sum+=f[0]*c[1]*Math.cos((V[c[0]]+f[1]-c[2])*D2R)});
+ return sum;
+}
+// --- holdfogyatkozás-látszás
+function altAnti(p,ms){var a=astro(ms);return alt(p,a,a.ls+180)}
+function vis(p,e){
+ var h=e[1]*30000,a1=altAnti(p,e[0]-h),a2=altAnti(p,e[0]),a3=altAnti(p,e[0]+h),n=(a1>0)+(a2>0)+(a3>0);
+ return{lv:n===3?2:n>0?1:0,alt:a2};
+}
+var VT=["nem látható (a Hold a horizont alatt van)","részben látható (a teljesség egy része a horizont alatt)","teljes egészében látható"];
+function eclTable(){
+ var p=P[cur],s='<tr><th>Dátum (legnagyobb fázis, UTC)</th><th>Teljesség</th><th>Itt: '+p.n.split(" (")[0]+'</th></tr>';
+ E.forEach(function(e,i){var v=vis(p,e);s+='<tr class="er" data-i="'+i+'"><td>'+iso(e[0])+'</td><td>'+Math.round(e[1])+' perc</td><td>'+(v.lv?'<b>':'')+VT[v.lv]+(v.lv?'</b>':'')+' ('+num(v.alt,0)+'°)</td></tr>'});
+ $("et").innerHTML=s;
+}
+$("et").addEventListener("click",function(ev){var r=ev.target.closest("tr.er");if(!r)return;jump(+r.getAttribute("data-i"))});
+function jump(i){
+ var e=E[i],st=Date.UTC(new Date(e[0]).getUTCFullYear(),new Date(e[0]).getUTCMonth(),new Date(e[0]).getUTCDate())-86400000;
+ $("d0").value=new Date(st).toISOString().slice(0,10);$("dur").value="3";$("tm").value=0;build();
+ tMin=Math.round((e[0]-st)/60000/10)*10;$("tm").value=tMin;draw();
+ $("anim").scrollIntoView({behavior:"smooth"});
+}
+// --- UI
+function setPort(i){
+ cur=i;var p=P[i],c=cons(p);$("sel").value=i;
+ Array.prototype.forEach.call(document.querySelectorAll(".mk"),function(g){g.classList.toggle("on",+g.getAttribute("data-i")===i)});
+ var l=$("ml");l.setAttribute("x",Math.min(330,Math.max(30,p.lo+180)));l.setAttribute("y",90-p.la-5);l.textContent=p.n;
+ var Mm=c[0][1],Sm=c[1][1],dn=0;c.forEach(function(x){if(x[0]==="K1"||x[0]==="O1")dn+=x[1]});
+ var F=dn/(Mm+Sm),t=F<0.25?"félnapos (naponta két, közel azonos dagály)":F<1.5?"vegyes, főleg félnapos":F<3?"vegyes, főleg napi":"napi (naponta egy dagály)";
+ $("info").innerHTML="<tr><td>Adatforrás</td><td>"+(p.o?'<span class="badge ok">hivatalos – '+p.src+'</span>':'<span class="badge est">becsült</span>')+"</td></tr><tr><td>Hely</td><td>"+p.c+" ("+num(p.la,2)+"°, "+num(p.lo,2)+"°)</td></tr><tr><td>M2 amplitúdó</td><td>"+num(Mm,2)+" m</td></tr><tr><td>S2 amplitúdó</td><td>"+num(Sm,2)+" m</td></tr><tr><td>Szizígiaár-hullámmagasság (2·(M2+S2))</td><td>≈ "+num(2*(Mm+Sm),1)+" m</td></tr><tr><td>Kisdagály-hullámmagasság (2·(M2−S2))</td><td>≈ "+num(2*(Mm-Sm),1)+" m</td></tr><tr><td>Forma-tényező F=(K1+O1)/(M2+S2)</td><td>"+num(F,2)+"</td></tr>";
+ $("type").innerHTML="<p>Típus: <b>"+t+"</b></p>";
+ $("gm").href="https://www.google.com/maps?q="+p.la+","+p.lo;
+ $("dn").textContent=p.o?"Hivatalos állandók ("+p.src+", láb→méter átváltva, G = Greenwich-fáziskésés):":"Becsült állandók (nem hivatalosak): az M2 és S2 fázisát a becsült dagálykésésből (HWI = "+num(p.H,1)+" h) számoltam: G = 28,984°/h · HWI − 2·hosszúság.";
+ $("ct").innerHTML="<tr><th>Összetevő</th><th>Mit jelent?</th><th>H (m)</th><th>Relatív</th><th>G (°)</th></tr>"+c.map(function(x){return"<tr><td><b>"+x[0]+"</b></td><td><small>"+CD[x[0]]+"</small></td><td>"+num(x[1],3)+"</td><td>"+Math.round(x[1]/Mm*100)+"%</td><td>"+num(x[2],1)+"</td></tr>"}).join("");
+ var big=c.slice().sort(function(u,v){return v[1]-u[1]})[0];
+ $("cx").innerHTML="<b>Ebben a kikötőben:</b> a legnagyobb összetevő az <b>"+big[0]+"</b> ("+num(big[1],2)+" m). Az S2 az M2 "+Math.round(Sm/Mm*100)+"%-a, ezért a nagydagály és a kisdagály hullámmagassága kb. "+num((Mm+Sm)/Math.max(Mm-Sm,0.001),1)+"-szeres arányban tér el. A napi összetevők (K1 + O1) az M2 + S2 összeg "+Math.round(F*100)+"%-át teszik ki, ezért a dagály típusa: <b>"+t+"</b>.";
+ eclTable();build();
+}
+function startMs(){return Date.parse($("d0").value+"T00:00:00Z")}
+function build(){
+ var days=+$("dur").value,s=startMs(),p=P[cur],n=days*96,i,h;series=[];ymax=0.05;
+ for(i=0;i<=n;i++){h=height(p,s+i*900000);series.push(h);if(Math.abs(h)>ymax)ymax=Math.abs(h)}
+ ymax*=1.15;
+ // holdfázisok
+ phs=[];var pq=null,pe=0,pt=0,t,a,e,q,b,e2;
+ for(i=0;i<=days*24;i++){t=s+i*3600000;a=astro(t);e=mod(a.lm-a.ls,360);q=Math.floor(e/90);
+  if(pq!==null&&q!==pq){b=q*90;e2=e;if(q===0&&pq===3){b=360;e2=e+360}
+   phs.push({ms:pt+(b-pe)/(e2-pe)*3600000,q:q})}
+  pq=q;pe=e;pt=t}
+ rmS=[];bS=[];pgE=[];ndE=[];
+ for(i=0;i<=n;i++){a=astro(s+i*900000);rmS.push(a.rm);bS.push(a.bm)}
+ for(i=1;i<n;i++){
+  if(rmS[i]<rmS[i-1]&&rmS[i]<=rmS[i+1])pgE.push({i:i,t:"földközel",v:rmS[i]});
+  if(rmS[i]>rmS[i-1]&&rmS[i]>=rmS[i+1])pgE.push({i:i,t:"földtávol",v:rmS[i]});
+ }
+ for(i=1;i<=n;i++)if(bS[i-1]*bS[i]<0)ndE.push({i:i-bS[i]/(bS[i]-bS[i-1]),up:bS[i]>bS[i-1]});
+ $("tm").max=days*1440;if(+$("tm").value>days*1440)$("tm").value=0;
+ tMin=+$("tm").value;draw();
+}
+var PN=["🌑 újhold","🌓 első negyed","🌕 telihold","🌗 utolsó negyed"];
+function phaseName(e){var a=e/360*29.53;
+ if(a<1.8||a>27.7)return"újhold (szizígia)";if(a<5.6)return"növekvő sarló";if(a<9.2)return"első negyed (kvadratúra)";if(a<13)return"növekvő hold";
+ if(a<16.7)return"telihold (szizígia)";if(a<20.4)return"fogyó hold";if(a<24)return"utolsó negyed (kvadratúra)";return"fogyó sarló"}
+function eclAt(ms){for(var i=0;i<E.length;i++)if(Math.abs(ms-E[i][0])<=E[i][1]*30000)return i;return-1}
+function draw(){
+ var ms=startMs()+tMin*60000,a=astro(ms),p=P[cur],days=+$("dur").value,s0=startMs();
+ var th=(280.46061837+360.98564736629*a.d+p.lo),lmR=a.lm*D2R,lsR=a.ls*D2R,el=mod(a.lm-a.ls,360),ec=eclAt(ms),ma=alt(p,a,a.lm);
+ $("when").textContent=iso(ms)+" UTC";
+ var dt2=a.rm<365000?" – FÖLDKÖZELBEN":a.rm>400000?" – földtávolban":"",bt=Math.abs(a.bm)<0.5?", csomópont közelében":"";
+ $("astro").textContent="Hold: "+Math.round(a.rm).toLocaleString("hu-HU")+" km"+dt2+" (árapályereje az átlag "+Math.round(Math.pow(384400/a.rm,3)*100)+"%-a), "+phaseName(el)+"; ekliptikától: "+num(a.bm,1)+"° "+(a.bm>=0?"északra":"délre")+bt+"; magasság a kikötőben: "+num(height(p,ms),2)+" m; a Hold ≈ "+num(ma,0)+"° magasan";
+ // figyelmeztető sáv
+ var bn="",i;
+ if(ec>=0){var aa=altAnti(p,ms);bn=aa>0?'<div class="ecl vis">🌑 <b>Teljes holdfogyatkozás zajlik, és a kikötőnél látszik!</b> A Hold ≈ '+num(aa,0)+'° magasan áll, vörös árnyékban.</div>':'<div class="ecl">🌑 <b>Teljes holdfogyatkozás zajlik</b> a Földön, de itt a Hold a horizont alatt van ('+num(aa,0)+'°).</div>'}
+ else{E.forEach(function(e){if(e[0]>=s0&&e[0]<=s0+days*86400000){var v=vis(p,e);bn+='<div class="ecl'+(v.lv?' vis':'')+'">🌑 Ebben az időszakban teljes holdfogyatkozás van ('+iso(e[0])+' UTC, teljesség: '+Math.round(e[1])+' perc). A kikötőnél: <b>'+VT[v.lv]+'</b>.</div>'}})}
+ $("eb").innerHTML=bn;
+ // tér-nézet
+ var cx=180,cy=180,fm=Math.pow(384400/a.rm,3),fs=Math.pow(1/a.rs,3),pts=[],q,r,k;
+ for(k=0;k<=120;k++){q=k/120*2*Math.PI;r=46+9*fm*Math.cos(2*(q-lmR))+4*fs*Math.cos(2*(q-lsR));pts.push((cx+r*Math.cos(q)).toFixed(1)+","+(cy-r*Math.sin(q)).toFixed(1))}
+ var mr=120+(a.rm-385001)/20905*14,mx=cx+mr*Math.cos(lmR),my=cy-mr*Math.sin(lmR),sx=cx+158*Math.cos(lsR),sy=cy-158*Math.sin(lsR),pt=th*D2R,px=cx+46*Math.cos(pt),py=cy-46*Math.sin(pt);
+ var ax=cx-175*Math.cos(lsR),ay=cy+175*Math.sin(lsR);
+ var moon=ec>=0?'<circle r="9" fill="#8b2a1a" stroke="#c0392b"/>':'<circle r="9" fill="#3a3f47" stroke="var(--mut)" stroke-width=".6"/><g transform="rotate('+(-a.ls).toFixed(1)+')"><path d="M0,-9A9,9 0 0,1 0,9Z" fill="#ececec"/></g>';
+ $("sp").innerHTML='<circle cx="180" cy="180" r="120" fill="none" stroke="var(--bd)" stroke-dasharray="3 4"/>'+
+ '<line x1="180" y1="180" x2="'+ax.toFixed(1)+'" y2="'+ay.toFixed(1)+'" stroke="#000" stroke-opacity=".13" stroke-width="30"/>'+
+ '<polygon points="'+pts.join(" ")+'" fill="var(--water)" opacity=".85"/><circle cx="180" cy="180" r="38" fill="#2f6fa8"/>'+
+ '<line x1="180" y1="180" x2="'+sx.toFixed(1)+'" y2="'+sy.toFixed(1)+'" stroke="#f5b301" stroke-opacity=".35"/>'+
+ '<circle cx="'+sx.toFixed(1)+'" cy="'+sy.toFixed(1)+'" r="11" fill="#f5b301"/><text x="'+sx.toFixed(1)+'" y="'+(sy-15).toFixed(1)+'" text-anchor="middle" font-size="11" fill="var(--tx)">Nap</text>'+
+ '<g transform="translate('+mx.toFixed(1)+' '+my.toFixed(1)+')">'+moon+'</g><text x="'+mx.toFixed(1)+'" y="'+(my-14).toFixed(1)+'" text-anchor="middle" font-size="11" fill="var(--tx)">Hold'+(a.rm<365000?' (földközel)':a.rm>400000?' (földtávol)':'')+'</text><text x="'+mx.toFixed(1)+'" y="'+(my+22).toFixed(1)+'" text-anchor="middle" font-size="9" fill="var(--mut)">β '+num(a.bm,1)+'°</text>'+
+ '<line x1="180" y1="180" x2="'+px.toFixed(1)+'" y2="'+py.toFixed(1)+'" stroke="#e03c3c" stroke-width="1"/><circle cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" r="4.5" fill="#e03c3c"/>'+
+ '<text x="180" y="352" text-anchor="middle" font-size="9" fill="var(--mut)">felülnézet az ekliptikáról; a sötét sáv a Föld árnyéka</text>';
+ // görbe
+ var W=400,H=260,L=34,Rr=8,T=22,B=26,pw=W-L-Rr,ph=H-T-B,sv="",d="",x,y;
+ function X(mm){return L+mm/(days*1440)*pw}function Y(h){return T+ph/2-h/ymax*ph/2}
+ for(k=-1;k<=1;k+=0.5){y=Y(k*ymax);sv+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+y+'" y2="'+y+'" stroke="var(--bd)"/><text x="'+(L-4)+'" y="'+(y+3)+'" text-anchor="end" font-size="9" fill="var(--mut)">'+num(k*ymax,1)+'</text>'}
+ for(k=0;k<=days;k++){x=X(k*1440);sv+='<line x1="'+x+'" x2="'+x+'" y1="'+T+'" y2="'+(T+ph)+'" stroke="var(--bd)"/><text x="'+x+'" y="'+(H-10)+'" text-anchor="middle" font-size="9" fill="var(--mut)">'+new Date(s0+k*86400000).toISOString().slice(5,10)+'</text>'}
+ E.forEach(function(e){var m0=(e[0]-e[1]*30000-s0)/60000,m1=(e[0]+e[1]*30000-s0)/60000;if(m1<0||m0>days*1440)return;var v=vis(p,e);
+  sv+='<rect x="'+X(Math.max(0,m0))+'" y="'+T+'" width="'+Math.max(2,X(Math.min(days*1440,m1))-X(Math.max(0,m0)))+'" height="'+ph+'" fill="'+(v.lv?'#c0392b':'#888')+'" opacity="'+(v.lv?.3:.18)+'"/>'});
+ var pl="";
+ phs.forEach(function(f){var mm=(f.ms-s0)/60000;x=X(mm);sv+='<line x1="'+x+'" x2="'+x+'" y1="'+T+'" y2="'+(T+ph)+'" stroke="var(--mut)" stroke-dasharray="2 3"/><text x="'+x+'" y="'+(T-6)+'" text-anchor="middle" font-size="12">'+PN[f.q].slice(0,2)+'</text>';
+  pl+="<div>"+PN[f.q]+": "+iso(f.ms).slice(5)+" UTC</div>"});
+ series.forEach(function(h,j){d+=(j?"L":"M")+X(j*15).toFixed(1)+","+Y(h).toFixed(1)});
+ sv+='<path d="'+d+'" fill="none" stroke="var(--ac)" stroke-width="2"/><line x1="'+X(tMin)+'" x2="'+X(tMin)+'" y1="'+T+'" y2="'+(T+ph)+'" stroke="#e03c3c" stroke-width="1.5"/>';
+ sv+='<circle cx="'+X(tMin)+'" cy="'+Y(height(p,ms))+'" r="4" fill="#e03c3c"/><text x="'+(L+3)+'" y="'+(T+9)+'" font-size="9" fill="var(--mut)">vízszint (m) a középszinthez képest</text>';
+ $("ch").innerHTML=sv;drawCh2(days,s0);if(v3on&&sc3)upd3(ms,a,p,ec,fm,fs);$("pl").innerHTML='<small>'+(pl||"Ebben az időszakban nincs negyedfázis.")+'</small>';
+}
+var v3on=false,sc3=null,R3={},base3=null,v3day=-1,v3p=-1,cam3={az:0.6,el:0.45,d:15};
+function load3(cb){
+ if(window.THREE)return cb();
+ var s=document.createElement('script');
+ s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+ s.onload=cb;
+ s.onerror=function(){$('v3c').textContent='A 3D nézethez a three.js-t kell betölteni (cdnjs), ez most nem sikerült.'};
+ document.head.appendChild(s);
+}
+function dir3(lon,lat){
+ var l=lon*D2R,b=lat*D2R,x=Math.cos(b)*Math.cos(l),y=Math.cos(b)*Math.sin(l),z=Math.sin(b);
+ return new THREE.Vector3(x,y*Math.sin(EPS)+z*Math.cos(EPS),-(y*Math.cos(EPS)-z*Math.sin(EPS)));
+}
+function cam3set(){
+ var c=cam3,k=R3.cam;
+ k.position.set(c.d*Math.cos(c.el)*Math.sin(c.az),c.d*Math.sin(c.el),c.d*Math.cos(c.el)*Math.cos(c.az));
+ k.lookAt(0,0,0);R3.ren.render(sc3,k);
+}
+function init3(){
+ var box=$('v3c');
+ try{
+  var T=THREE,w=box.clientWidth||600,h=box.clientHeight||420,sc=new T.Scene(),cam=new T.PerspectiveCamera(40,w/h,0.1,200),ren=new T.WebGLRenderer({antialias:true});
+  ren.setSize(w,h);ren.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+  box.innerHTML='';box.appendChild(ren.domElement);
+  sc.add(new T.AmbientLight(0xffffff,0.45));
+  var sl=new T.DirectionalLight(0xffffff,1);sc.add(sl);
+  var cv=document.createElement('canvas');cv.width=512;cv.height=256;
+  var g=cv.getContext('2d');g.fillStyle='#2f6fa8';g.fillRect(0,0,512,256);g.fillStyle='#6b9a4f';
+  land.forEach(function(pl){g.beginPath();pl.forEach(function(q,i){var X=(q[0]+180)/360*512,Y=(90-q[1])/180*256;if(i)g.lineTo(X,Y);else g.moveTo(X,Y)});g.closePath();g.fill()});
+  var earth=new T.Mesh(new T.SphereGeometry(1,48,32),new T.MeshPhongMaterial({map:new T.CanvasTexture(cv)}));sc.add(earth);
+  var mk=new T.Mesh(new T.SphereGeometry(0.05,12,8),new T.MeshBasicMaterial({color:0xe03c3c}));earth.add(mk);
+  var wg=new T.SphereGeometry(1,48,32),water=new T.Mesh(wg,new T.MeshPhongMaterial({color:0x4aa3df,transparent:true,opacity:0.5,shininess:60}));sc.add(water);
+  base3=new Float32Array(wg.attributes.position.array);
+  var moon=new T.Mesh(new T.SphereGeometry(0.3,24,16),new T.MeshPhongMaterial({color:0xdddddd}));sc.add(moon);
+  var sun=new T.Mesh(new T.SphereGeometry(0.6,24,16),new T.MeshBasicMaterial({color:0xf5b301}));sc.add(sun);
+  var shadow=new T.Mesh(new T.CylinderGeometry(1,1,10,32,1,true),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.35,side:T.DoubleSide,depthWrite:false}));sc.add(shadow);
+  var eg=new T.Group();eg.rotation.x=EPS;sc.add(eg);
+  var er=new T.Mesh(new T.RingGeometry(5.9,6,96),new T.MeshBasicMaterial({color:0xf5b301,side:T.DoubleSide,transparent:true,opacity:0.7}));er.rotation.x=-Math.PI/2;eg.add(er);
+  var ed=new T.Mesh(new T.CircleGeometry(6,64),new T.MeshBasicMaterial({color:0xf5b301,side:T.DoubleSide,transparent:true,opacity:0.06,depthWrite:false}));ed.rotation.x=-Math.PI/2;eg.add(ed);
+  var qr=new T.Mesh(new T.RingGeometry(1.55,1.58,64),new T.MeshBasicMaterial({color:0x5db6f2,side:T.DoubleSide}));qr.rotation.x=-Math.PI/2;sc.add(qr);
+  sc.add(new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(0,-1.8,0),new T.Vector3(0,1.8,0)]),new T.LineBasicMaterial({color:0xffffff})));
+  var orb=new T.Line(new T.BufferGeometry(),new T.LineBasicMaterial({color:0xaaaaaa}));sc.add(orb);
+  R3={cam:cam,ren:ren,earth:earth,mk:mk,wg:wg,moon:moon,sun:sun,sl:sl,shadow:shadow,orb:orb};sc3=sc;
+  var dr=null,cv2=ren.domElement;
+  cv2.addEventListener('pointerdown',function(e){dr=[e.clientX,e.clientY];cv2.setPointerCapture(e.pointerId)});
+  cv2.addEventListener('pointermove',function(e){if(!dr)return;cam3.az-=(e.clientX-dr[0])*0.01;cam3.el=Math.max(-1.5,Math.min(1.5,cam3.el+(e.clientY-dr[1])*0.01));dr=[e.clientX,e.clientY];cam3set()});
+  cv2.addEventListener('pointerup',function(){dr=null});
+  cv2.addEventListener('wheel',function(e){e.preventDefault();cam3.d=Math.max(6,Math.min(30,cam3.d*(1+e.deltaY*0.001)));$('z3').value=cam3.d;cam3set()},{passive:false});
+  $('z3').addEventListener('input',function(){cam3.d=+this.value;cam3set()});
+  window.addEventListener('resize',function(){var w2=box.clientWidth;if(!w2)return;ren.setSize(w2,box.clientHeight);cam.aspect=w2/box.clientHeight;cam.updateProjectionMatrix();cam3set()});
+ }catch(err){sc3=null;box.textContent='A 3D nézet nem indítható (a WebGL nem érhető el ezen az eszközön).'}
+}
+function upd3(ms,a,p,ec,fm,fs){
+ var T=THREE,md=dir3(a.lm,a.bm),sd=dir3(a.ls,0),an=sd.clone().negate(),pos=R3.wg.attributes.position,i,u,v,w,c1,c2,r;
+ R3.earth.rotation.y=(280.46061837+360.98564736629*a.d)*D2R;
+ if(v3p!==cur){v3p=cur;var la=p.la*D2R,lo=p.lo*D2R;R3.mk.position.set(1.02*Math.cos(la)*Math.cos(lo),1.02*Math.sin(la),-1.02*Math.cos(la)*Math.sin(lo))}
+ R3.moon.position.copy(md).multiplyScalar(5*a.rm/384400);
+ R3.moon.material.color.setHex(ec>=0?0x8b2a1a:0xdddddd);
+ R3.sun.position.copy(sd).multiplyScalar(11);R3.sl.position.copy(sd).multiplyScalar(30);
+ R3.shadow.position.copy(an).multiplyScalar(5);R3.shadow.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),an);
+ for(i=0;i<pos.count;i++){u=base3[3*i];v=base3[3*i+1];w=base3[3*i+2];
+  c1=u*md.x+v*md.y+w*md.z;c2=u*sd.x+v*sd.y+w*sd.z;
+  r=1.05+0.2*fm*(3*c1*c1-1)/2+0.09*fs*(3*c2*c2-1)/2;
+  pos.setXYZ(i,u*r,v*r,w*r)}
+ pos.needsUpdate=true;R3.wg.computeVertexNormals();
+ var dn=Math.floor(ms/86400000);
+ if(dn!==v3day){v3day=dn;var pts=[],b;for(i=0;i<=96;i++){b=astro(ms+(i/96-0.5)*27.32*86400000);pts.push(dir3(b.lm,b.bm).multiplyScalar(5*b.rm/384400))}R3.orb.geometry.setFromPoints(pts)}
+ cam3set();
+}
+$('b3').addEventListener('click',function(){
+ v3on=!v3on;$('v3').style.display=v3on?'block':'none';this.textContent=v3on?'🧊 3D nézet elrejtése':'🧊 3D nézet';
+ if(!v3on)return;
+ if(sc3)draw();else load3(function(){init3();if(sc3)draw()});
+});
+function drawCh2(days,s0){
+ var W=400,H=200,L=40,Rr=8,pw=W-L-Rr,s="",d="",d2="",x,y,k,T1=16,h1=60,T2=112,h2=60,idx=Math.round(tMin/15);
+ function X(m){return L+m/(days*1440)*pw}
+ function Y1(v){return T1+h1*(1-(v-355000)/53000)}
+ function Y2(v){return T2+h2*(1-(v+5.5)/11)}
+ function an(x){return x>W-60?"end":x<L+40?"start":"middle"}
+ s+='<text x="'+L+'" y="'+(T1-4)+'" font-size="9" fill="var(--mut)">Hold–Föld távolság (ezer km)</text><text x="'+L+'" y="'+(T2-4)+'" font-size="9" fill="var(--mut)">ekliptikától való eltérés β (°)</text>';
+ [360000,384400,405000].forEach(function(v){y=Y1(v);s+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+y+'" y2="'+y+'" stroke="var(--bd)"/><text x="'+(L-4)+'" y="'+(y+3)+'" text-anchor="end" font-size="8" fill="var(--mut)">'+Math.round(v/1000)+'</text>'});
+ [-5,0,5].forEach(function(v){y=Y2(v);s+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+y+'" y2="'+y+'" stroke="'+(v?'var(--bd)':'var(--mut)')+'"/><text x="'+(L-4)+'" y="'+(y+3)+'" text-anchor="end" font-size="8" fill="var(--mut)">'+v+'</text>'});
+ for(k=0;k<=days;k++){x=X(k*1440);s+='<text x="'+x+'" y="'+(H-4)+'" text-anchor="middle" font-size="9" fill="var(--mut)">'+new Date(s0+k*86400000).toISOString().slice(5,10)+'</text>'}
+ rmS.forEach(function(v,j){d+=(j?"L":"M")+X(j*15).toFixed(1)+","+Y1(v).toFixed(1)});
+ bS.forEach(function(v,j){d2+=(j?"L":"M")+X(j*15).toFixed(1)+","+Y2(v).toFixed(1)});
+ s+='<path d="'+d+'" fill="none" stroke="var(--ac2)" stroke-width="2"/><path d="'+d2+'" fill="none" stroke="var(--ac)" stroke-width="2"/>';
+ pgE.forEach(function(e){x=X(e.i*15);y=Y1(e.v);var pg=e.t==="földközel";s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="4" fill="'+(pg?"#e03c3c":"#2e9e5b")+'"/><text x="'+x.toFixed(1)+'" y="'+(y+(pg?13:-7)).toFixed(1)+'" text-anchor="'+an(x)+'" font-size="9" fill="var(--tx)">'+e.t+" "+num(e.v/1000,0)+'</text>'});
+ ndE.forEach(function(e){x=X(e.i*15);s+='<circle cx="'+x.toFixed(1)+'" cy="'+Y2(0)+'" r="4" fill="#8e44ad"/><text x="'+x.toFixed(1)+'" y="'+(Y2(0)+(e.up?-7:13))+'" text-anchor="'+an(x)+'" font-size="9" fill="var(--tx)">'+(e.up?"felszálló":"leszálló")+' csomópont</text>'});
+ s+='<line x1="'+X(tMin)+'" x2="'+X(tMin)+'" y1="'+T1+'" y2="'+(T2+h2)+'" stroke="#e03c3c" stroke-width="1.2"/>';
+ if(rmS[idx]!==undefined)s+='<circle cx="'+X(tMin)+'" cy="'+Y1(rmS[idx])+'" r="3" fill="#e03c3c"/><circle cx="'+X(tMin)+'" cy="'+Y2(bS[idx])+'" r="3" fill="#e03c3c"/>';
+ $("ch2").innerHTML=s;
+}
+function tick(t){
+ if(!playing)return;
+ if(last)tMin+=(t-last)/1000*(+$("spd").value)*60;
+ last=t;var mx=+$("tm").max;if(tMin>mx)tMin=0;
+ $("tm").value=tMin;draw();requestAnimationFrame(tick);
+}
+$("play").addEventListener("click",function(){playing=!playing;this.textContent=playing?"⏸ Szünet":"▶ Lejátszás";last=0;if(playing)requestAnimationFrame(tick)});
+$("tm").addEventListener("input",function(){tMin=+this.value;draw()});
+$("d0").addEventListener("change",function(){tMin=0;$("tm").value=0;build()});
+$("dur").addEventListener("change",build);
+$("d0").value=new Date().toISOString().slice(0,10);
+var snAge=0,snOn=false,snLast=0,SYN2=29.530588;
+function snPt(q,r){return(180+r*Math.cos(q)).toFixed(1)+","+(180-r*Math.sin(q)).toFixed(1)}
+function snName(a){var d=[[0,"újhold"],[7.38,"első negyed"],[14.77,"telihold"],[22.15,"utolsó negyed"],[29.53,"újhold"]],i;for(i=0;i<5;i++)if(Math.abs(a-d[i][0])<=1.85)return d[i][1];return a<7.38?"növekvő sarló":a<14.77?"növekvő hold":a<22.15?"fogyó hold":"fogyó sarló"}
+function snDraw(){
+ var sun=$("snsun").checked,th=2*Math.PI*snAge/SYN2,i,q,pa=[],pm=[],ps=[],mx=180+120*Math.cos(th),my=180-120*Math.sin(th),tk="";
+ for(i=0;i<=120;i++){q=i/120*2*Math.PI;pa.push(snPt(q,46+22*Math.cos(2*(q-th))+(sun?10*Math.cos(2*q):0)));pm.push(snPt(q,46+22*Math.cos(2*(q-th))));ps.push(snPt(q,46+10*Math.cos(2*q)))}
+ [["🌑",0],["🌓",90],["🌕",180],["🌗",270]].forEach(function(l){var t=l[1]*D2R;tk+='<text x="'+(180+98*Math.cos(t)).toFixed(1)+'" y="'+(184-98*Math.sin(t)).toFixed(1)+'" text-anchor="middle" font-size="13">'+l[0]+'</text>'});
+ $("snsvg").innerHTML='<circle cx="180" cy="180" r="120" fill="none" stroke="var(--bd)" stroke-dasharray="3 4"/>'+tk+
+ '<line x1="'+(180-150*Math.cos(th)).toFixed(1)+'" y1="'+(180+150*Math.sin(th)).toFixed(1)+'" x2="'+(180+150*Math.cos(th)).toFixed(1)+'" y2="'+(180-150*Math.sin(th)).toFixed(1)+'" stroke="var(--mut)" stroke-dasharray="2 4"/>'+
+ '<line x1="20" y1="180" x2="340" y2="180" stroke="#f5b301" stroke-opacity=".4" stroke-dasharray="2 4"/>'+
+ '<polygon points="'+pm.join(" ")+'" fill="none" stroke="var(--mut)" stroke-dasharray="4 3"/>'+
+ (sun?'<polygon points="'+ps.join(" ")+'" fill="none" stroke="#f5b301" stroke-dasharray="4 3"/>':'')+
+ '<polygon points="'+pa.join(" ")+'" fill="var(--water)" opacity=".8"/><circle cx="180" cy="180" r="38" fill="#2f6fa8"/>'+
+ '<circle cx="338" cy="180" r="12" fill="#f5b301"/><text x="338" y="158" text-anchor="middle" font-size="11" fill="var(--tx)">Nap</text>'+
+ '<g transform="translate('+mx.toFixed(1)+' '+my.toFixed(1)+')"><circle r="9" fill="#3a3f47" stroke="var(--mut)" stroke-width=".6"/><path d="M0,-9A9,9 0 0,1 0,9Z" fill="#ececec"/></g><text x="'+mx.toFixed(1)+'" y="'+(my-14).toFixed(1)+'" text-anchor="middle" font-size="11" fill="var(--tx)">Hold</text>'+
+ '<text x="180" y="352" text-anchor="middle" font-size="9" fill="var(--mut)">szürke szaggatott: Hold, sárga szaggatott: Nap, kék: eredő</text>';
+ var A=Math.sqrt(4.84+(sun?1+4.4*Math.cos(2*th):0)),sp=Math.min(snAge,Math.abs(snAge-14.77),Math.abs(snAge-29.53))<=1.85,nq=Math.min(Math.abs(snAge-7.38),Math.abs(snAge-22.15))<=1.85;
+ $("snbar").style.width=(A/3.2*100).toFixed(0)+"%";
+ $("snt").textContent="Holdkor: "+num(snAge,1)+" nap – "+snName(snAge)+" | eredő amplitúdó: "+num(A,2)+" egység"+(sun&&sp?" – SZIZÍGIA: összeadódik, nagydagály":sun&&nq?" – KVADRATÚRA: kioltja egymást, kisdagály":"");
+ var W=400,H=210,L=30,Rr=8,T=24,B=26,pw=W-L-Rr,ph=H-T-B,s="",d="",a,v,k,ev=[[0,"🌑"],[7.38,"🌓"],[14.77,"🌕"],[22.15,"🌗"],[29.53,"🌑"]];
+ function X(x){return L+x/SYN2*pw}function Y(y){return T+ph*(1-y/3.6)}
+ for(k=0;k<=3;k++)s+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+Y(k)+'" y2="'+Y(k)+'" stroke="var(--bd)"/><text x="'+(L-4)+'" y="'+(Y(k)+3)+'" text-anchor="end" font-size="9" fill="var(--mut)">'+k+'</text>';
+ ev.forEach(function(e){s+='<line x1="'+X(e[0])+'" x2="'+X(e[0])+'" y1="'+T+'" y2="'+(T+ph)+'" stroke="var(--bd)" stroke-dasharray="2 3"/><text x="'+X(e[0])+'" y="'+(H-8)+'" text-anchor="middle" font-size="12">'+e[1]+'</text>'});
+ s+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+Y(2.2)+'" y2="'+Y(2.2)+'" stroke="var(--mut)" stroke-dasharray="4 3"/>';
+ for(a=0;a<=29.53;a+=0.25){v=Math.sqrt(4.84+(sun?1+4.4*Math.cos(2*2*Math.PI*a/SYN2):0));d+=(a?"L":"M")+X(a).toFixed(1)+","+Y(v).toFixed(1)}
+ s+='<path d="'+d+'" fill="none" stroke="var(--ac)" stroke-width="2.2"/>';
+ if(sun)s+='<text x="'+X(14.77)+'" y="'+(Y(3.2)-5)+'" text-anchor="middle" font-size="9" fill="var(--tx)">nagydagály</text><text x="'+X(7.38)+'" y="'+(Y(1.2)+13)+'" text-anchor="middle" font-size="9" fill="var(--tx)">kisdagály</text><text x="'+X(22.15)+'" y="'+(Y(1.2)+13)+'" text-anchor="middle" font-size="9" fill="var(--tx)">kisdagály</text>';
+ s+='<line x1="'+X(snAge)+'" x2="'+X(snAge)+'" y1="'+T+'" y2="'+(T+ph)+'" stroke="#e03c3c" stroke-width="1.5"/><circle cx="'+X(snAge)+'" cy="'+Y(A)+'" r="4" fill="#e03c3c"/><text x="'+(L+3)+'" y="'+(T-8)+'" font-size="9" fill="var(--mut)">árapály-amplitúdó (egység) egy holdhónap alatt</text>';
+ $("snch").innerHTML=s;
+}
+function snTick(t){if(!snOn)return;if(snLast)snAge=(snAge+(t-snLast)/1000*1.5)%SYN2;snLast=t;$("sna").value=snAge;snDraw();requestAnimationFrame(snTick)}
+function snInit(){
+ $("sna").addEventListener("input",function(){snAge=+this.value;snDraw()});
+ $("snsun").addEventListener("change",snDraw);
+ $("snplay").addEventListener("click",function(){snOn=!snOn;this.textContent=snOn?"⏸ Szünet":"▶ Lejátszás";snLast=0;if(snOn)requestAnimationFrame(snTick)});
+ Array.prototype.forEach.call(document.querySelectorAll(".snb"),function(b){b.addEventListener("click",function(){snAge=+this.getAttribute("data-a");$("sna").value=snAge;snDraw()})});
+ snDraw();
+}
+setPort(8);snInit();$("goct").addEventListener("click",function(){var d=$("st5");d.open=true;d.scrollIntoView({behavior:"smooth"})});
+})();
+</script>
+</body>
+</html>
