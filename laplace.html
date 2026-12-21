@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<title>Laplace-féle árapály-egyenletek – animációkkal</title>
+<meta name="claude:search" content="Magyar nyelvű aloldal a Laplace-féle árapály-egyenletekről. Három interaktív animáció: egy csatorna rezonanciája (a Fundy-öböl példája), az amfidromikus pont a Coriolis-hatással, és a hullám torzulása sekély vízben (M4 összetevő, tidal bore). Hasonló: shallow water equations, tidal resonance, amphidromic point.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f8fb;--card:#fff;--tx:#14202e;--mut:#5b6b7c;--ac:#0b6fb8;--ac2:#d97a00;--bd:#dbe3ec;--water:#4aa3df;--acc:#0b6fb8;--cor:#8e44ad;--prs:#1e8449;--fr:#c0392b;--cont:#b9770e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1720;--card:#17222e;--tx:#e6edf4;--mut:#94a5b6;--ac:#5db6f2;--ac2:#f2b24a;--bd:#2a3948;--water:#3a8fcc;--acc:#5db6f2;--cor:#c39bd3;--prs:#58d68d;--fr:#ff7b6b;--cont:#f5b041;color-scheme:dark}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:900px;margin:0 auto;padding:18px 16px 48px}
+h1{font-size:1.7rem;margin:.2em 0}h2{font-size:1.25rem;margin:0 0 .5em;color:var(--ac)}
+a{color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin:16px 0}
+.note{background:var(--bg);border:1px dashed var(--ac2);border-radius:10px;padding:8px 12px;font-size:.9rem}
+.f{font:1.08rem/1.7 Georgia,"Times New Roman",serif;background:var(--bg);border-left:4px solid var(--ac);padding:8px 12px;margin:8px 0;overflow-x:auto;white-space:nowrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}}
+select,input[type=range]{font:inherit}
+select{padding:5px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+input[type=range]{width:100%}
+button,a.btn{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:7px 13px;font-size:.93rem;cursor:pointer;text-decoration:none;display:inline-block}
+button.alt{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+label{display:block;font-size:.92rem}
+.val{color:var(--ac2);font-weight:700}
+svg{width:100%;height:auto;display:block}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem}td,th{padding:4px 6px;border-bottom:1px solid var(--bd);text-align:left}
+small{color:var(--mut)}
+.tg{display:inline-block;border-radius:6px;padding:0 6px;font-weight:600;border:1px solid currentColor}
+.t-acc{color:var(--acc)}.t-cor{color:var(--cor)}.t-prs{color:var(--prs)}.t-fr{color:var(--fr)}.t-cont{color:var(--cont)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}
+.kv div{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:6px 10px;font-size:.88rem}
+.kv b{display:block;font-size:1.05rem;color:var(--ac2)}
+#amc{width:100%;max-width:420px;aspect-ratio:1;display:block;margin:0 auto;border-radius:50%}
+.wrap{position:relative;max-width:420px;margin:0 auto}
+.wrap svg{position:absolute;inset:0}
+</style>
+</head>
+<body>
+<main>
+<p><a href="index.html">← Vissza az árapály-előrejelző főoldalra</a></p>
+<h1>🌀 A Laplace-féle árapály-egyenletek</h1>
+<p>Pierre-Simon Laplace 1776-ban írta fel az egyenleteket, amelyekkel az óceán árapályra adott válaszát lehet leírni egy forgó gömbön. Az oldal három animációval mutatja meg, mit „tudnak” ezek az egyenletek: miért lehet egy öböl rezonátor, miért kering az árapály-hullám egy pont körül, és miért torzul a hullám sekély vízben.</p>
+<p class="note">⚠️ Szemléltető modellek: az egyenletek egyszerűsített, ideális medencékre vonatkozó megoldásait mutatják, nem valódi kikötők előrejelzését. A paraméterek (méretek, mélységek) hozzávetőleges, illusztratív értékek.</p>
+
+<section class="card">
+<h2>1. Az egyenletek, tagokra bontva</h2>
+<p>A sekélyvízi (hosszúhullám-) közelítésben, lineáris súrlódással:</p>
+<div class="f"><span class="t-acc">∂u/∂t</span> <span class="t-cor">− 2Ω·sin φ · v</span> = <span class="t-prs">− g/(a·cos φ) · ∂(ζ − ζ<sub>eq</sub>)/∂λ</span> <span class="t-fr">− r·u</span></div>
+<div class="f"><span class="t-acc">∂v/∂t</span> <span class="t-cor">+ 2Ω·sin φ · u</span> = <span class="t-prs">− g/a · ∂(ζ − ζ<sub>eq</sub>)/∂φ</span> <span class="t-fr">− r·v</span></div>
+<div class="f"><span class="t-cont">∂ζ/∂t + 1/(a·cos φ) · [ ∂(h·u)/∂λ + ∂(h·v·cos φ)/∂φ ] = 0</span></div>
+<p>
+<span class="tg t-acc">gyorsulás</span> a víz sebességének változása &nbsp;
+<span class="tg t-cor">Coriolis</span> a Föld forgása elfordítja az áramlást (az északi féltekén jobbra) &nbsp;
+<span class="tg t-prs">nyomásgradiens + gerjesztés</span> a vízszint lejtése és a Hold–Nap vonzása hajtja a vizet &nbsp;
+<span class="tg t-fr">súrlódás</span> a fenék fékezi &nbsp;
+<span class="tg t-cont">folytonosság</span> a víz nem tűnik el: ahol összetorlódik, ott emelkedik a szint
+</p>
+<p><small>u, v: vízsebesség kelet/észak felé; ζ: a tengerfelszín emelkedése; ζ<sub>eq</sub>: az egyensúlyi árapály (a gerjesztés); h: mélység; a: a Föld sugara; g: nehézségi gyorsulás; Ω = 7,292·10<sup>-5</sup> rad/s: a Föld forgása; φ, λ: szélesség és hosszúság; r: súrlódási együttható.</small></p>
+<p>Három animáció következik, mindegyik az egyenletek más-más tagját emeli ki:</p>
+<ul>
+<li><b>A.</b> gyorsulás + nyomásgradiens + folytonosság + súrlódás (Coriolis nélkül): <i>rezonancia egy csatornában</i>.</li>
+<li><b>B.</b> a Coriolis-tag hatása: <i>az amfidromikus pont</i>.</li>
+<li><b>C.</b> a nemlineáris tagok hatása: <i>torzulás sekély vízben</i>.</li>
+</ul>
+</section>
+
+<section class="card" id="sa">
+<h2>A. Rezonancia egy csatornában (Fundy-öböl-szerű medence)</h2>
+<p>Egy dimenzióban, Coriolis nélkül az egyenletek egyetlen hullámegyenletté állnak össze:</p>
+<div class="f">∂²ζ/∂t² + r·∂ζ/∂t = c² · ∂²ζ/∂x², &nbsp; c = √(g·h)</div>
+<p>Az öböl bejáratán (jobbra) a nyílt tenger a gerjesztés (ζ = cos ωt), a bal oldali végén fal van (u = 0). Az egyenlet stacionárius megoldása zárt alakban megadható: ζ(x) = cos(k′x) / cos(k′L), ahol k′² = (ω² + iωr)/c². Ha a periódus közel van az öböl <b>negyedhullám-sajátperiódusához</b> T₀ = 4L/c, a nevező majdnem nulla lesz, vagyis az öböl <b>rezonál</b>: a tenger kis mozgatására is nagy a válasz.</p>
+<div class="grid">
+<div>
+<label>Hossz: <span class="val" id="aLv"></span> km <input type="range" id="aL" min="40" max="800" step="5" value="310"></label>
+<label>Mélység: <span class="val" id="ahv"></span> m <input type="range" id="ah" min="10" max="200" step="1" value="70"></label>
+<label>Súrlódás r: <span class="val" id="arv"></span>·10<sup>-5</sup> 1/s <input type="range" id="ar" min="0.5" max="20" step="0.5" value="3"></label>
+<label>Gerjesztés periódusa: <span class="val" id="aTv"></span> óra <input type="range" id="aT" min="4" max="40" step="0.01" value="12.42"></label>
+<div class="row"><button type="button" class="alt" data-T="12.42">M2 (12,42 h)</button><button type="button" class="alt" data-T="12">S2 (12,00 h)</button><button type="button" class="alt" data-T="23.93">K1 (23,93 h)</button><button type="button" class="alt" data-T="25.82">O1 (25,82 h)</button><button type="button" id="aP" data-T="0">⏸ Szünet</button></div>
+<div class="row"><button type="button" class="alt" id="aF">Fundy-szerű (310 km, 70 m)</button><button type="button" class="alt" id="aB">Rövid, mély öböl (60 km, 150 m)</button></div>
+</div>
+<div>
+<div class="kv"><div>Hullámsebesség c<b id="aC"></b></div><div>Sajátperiódus T₀ = 4L/c<b id="aT0"></b></div><div>Erősítés az öböl végén<b id="aG"></b></div><div>Fáziskésés a végén<b id="aLag"></b></div></div>
+<p id="aMsg" style="font-size:.92rem"></p>
+</div></div>
+<svg id="aSv" viewBox="0 0 640 230" role="img" aria-label="Az öböl oldalnézete mozgó vízfelszínnel és áramlási nyilakkal"></svg>
+<svg id="aTs" viewBox="0 0 640 150" role="img" aria-label="A gerjesztés és az öböl végi vízszint 48 órán át"></svg>
+<svg id="aRc" viewBox="0 0 640 170" role="img" aria-label="Rezonanciagörbe: az erősítés a periódus függvényében"></svg>
+<p><small>Fent: az öböl oldalnézete (a vízszintes irány az öböl hossza, a függőleges kitérés erősen eltúlzott). Fehér nyilak: a vízsebesség. Középen: a tenger szintje a bejáratnál (szürke) és a vízszint az öböl végén (kék) 48 órán át. Lent: a rezonanciagörbe, vagyis hányszoros az öböl végi amplitúdó a bejárati amplitúdóhoz képest, a gerjesztés periódusának függvényében. A piros pont a mostani beállítás. A súrlódás növelése lecsökkenti és kiszélesíti a csúcsot.</small></p>
+<p><b>Mit tanít?</b> A kikötő harmonikus állandói (amplitúdó <i>A</i> és késés <i>G</i>) a <i>medence</i> tulajdonságai: ugyanaz a Hold más öbölben más választ ad. A Bay of Fundy vízének sajátperiódusa kb. 13 óra, közel az M2 12,42 órájához, ezért itt a legnagyobb a világon a vízszintkülönbség (kb. 16 m). A Fundy-szerű beállítással ez jól látszik: az erősítés a bejárati amplitúdó sokszorosa.</p>
+</section>
+
+<section class="card" id="sb">
+<h2>B. A Coriolis-tag: az amfidromikus pont</h2>
+<p>Ha a medence széles, a Coriolis-tag (2Ω·sin φ) elfordítja az áramlást, és az árapály-hullám nem egyszerűen előre-hátra mozog, hanem <b>körbefut egy pont körül</b>. Ebben a pontban (amfidromikus pont) az árapály amplitúdója nulla, tőle távolodva nő. A hullám az északi féltekén az óramutató járásával ellentétesen, a délin azzal egyezően kering. A hatás mértékét a <b>Rossby-sugár</b> adja:</p>
+<div class="f">R = √(g·h) / |2Ω·sin φ|</div>
+<div class="grid">
+<div>
+<label>Földrajzi szélesség φ: <span class="val" id="bPv"></span>° <input type="range" id="bP" min="-70" max="70" step="1" value="45"></label>
+<label>Vízmélység: <span class="val" id="bHv"></span> m <input type="range" id="bH" min="100" max="6000" step="50" value="4000"></label>
+<div class="row"><button type="button" id="bPl">⏸ Szünet</button></div>
+<div class="kv"><div>Coriolis-paraméter f<b id="bF"></b></div><div>Rossby-sugár R<b id="bR"></b></div><div>A hullám forgásiránya<b id="bD"></b></div><div>Jelölt kikötő (piros): magasság<b id="bZ"></b></div></div>
+</div>
+<div class="wrap"><canvas id="amc" width="200" height="200"></canvas><svg id="amo" viewBox="0 0 200 200" role="img" aria-label="Amfidromikus rendszer: a dagály körbefut a középpont körül"></svg></div>
+</div>
+<p><small>Szín: kék = apály (alacsony vízszint), narancs = dagály, fehér = középszint. A szaggatott kör a Rossby-sugarat jelöli, a sugárirányú vonalak az árapály időpontját (a dagály ennyi órával érkezik a Hold áthaladása után, egy teljes M2 periódus 12,42 óra). A modell szemléletes séma: az amplitúdóprofilt tanh(r/R) alakkal közelítem; a valódi (Taylor-féle) megoldás Bessel-függvényekkel írható le, és a medence alakjától függ. Az óceánokban több ilyen pont van, pl. az Északi-tengeren, ahol a part mentén keringő hullám a dagály időpontját is adja.</small></p>
+<p><b>Mit tanít?</b> Az egyenlítőn (φ = 0) a Coriolis-tag eltűnik, és nincs forgás. Minél közelebb vagyunk a sarkokhoz és minél sekélyebb a víz, annál kisebb a Rossby-sugár, vagyis annál „szorosabb” a körbefutás. Ez az oka, hogy két kikötő, amely közel van egymáshoz, de a pont két oldalán fekszik, <i>órákkal</i> eltérő időben kap dagályt.</p>
+</section>
+
+<section class="card" id="sc">
+<h2>C. A nemlineáris tagok: torzulás sekély vízben</h2>
+<p>A fenti egyenletek lineárisak, de a valóságban a hullám sebessége a vízmélységtől függ: c = √(g(h + ζ)). A dagály csúcsa mélyebb vízben halad, ezért <b>gyorsabb</b>, mint a hullámvölgy. Ez az egyenletek nemlineáris tagjából jön (u·∂u/∂x és ζ·∂u/∂x). Egy egyszerű, előre haladó hullámra a megoldás a karakterisztikák módszerével:</p>
+<div class="f">x(ξ, t) = ξ + 1,5 · c₀ · (ζ₀(ξ)/h) · t, &nbsp; ζ(x, t) = ζ₀(ξ)</div>
+<p>A hullám eleje <b>meredekebbé</b> válik, hátulja <b>laposabbá</b>: a dagály rövid ideig emelkedik, hosszan apad. Ha már tovább nem fér be az egyenletbe a lejtő (a görbe függőleges lesz), a hullám <b>megtörik</b>, és tidal bore (árapály-hullámfal) alakul ki, ahogy pl. a kanadai Petitcodiac folyóban.</p>
+<div class="grid">
+<div>
+<label>Mélység h: <span class="val" id="cHv"></span> m <input type="range" id="cH" min="5" max="50" step="1" value="15"></label>
+<label>Amplitúdó A: <span class="val" id="cAv"></span> m <input type="range" id="cA" min="0.5" max="5" step="0.1" value="2"></label>
+<div class="row"><button type="button" id="cPl">⏸ Szünet</button></div>
+</div>
+<div class="kv"><div>Hullámhossz λ = c₀·T<b id="cL"></b></div><div>Megtörés ideje t<sub>b</sub><b id="cTb"></b></div><div>Emelkedés / apadás (egy ponton)<b id="cRF"></b></div><div>M4/M2 amplitúdóarány<b id="cM4"></b></div></div>
+</div>
+<svg id="cSv" viewBox="0 0 640 210" role="img" aria-label="Egy hullámprofil torzulása a haladás közben"></svg>
+<p><small>A hullámprofil (M2 periódusú hullám, T = 12,42 óra) a haladás közben, a hullámmal együtt mozgó vonatkoztatási rendszerben. A szaggatott vonal az eredeti, torzulatlan szinuszhullám. A piros szakasz a megtörés utáni, fizikailag már nem érvényes alak. Az M4/M2 arány a torzulás Fourier-felbontásából jön: a torz hullám ugyanazt tartalmazza, mint egy M2 hullám plusz egy kétszeres frekvenciájú M4 hullám, ezért szerepel az M4 a kikötők harmonikus állandói között (pl. New Yorkban és San Franciscóban is).</small></p>
+<p><b>Mit tanít?</b> A sekélyvízi összetevők (M4, M6, MS4…) a nemlineáris tagokból erednek, ezért egy lineáris, „tiszta” összetevőkre bontás ott kevésbé jó. Folyótorkolatokban a dagály emelkedése rövidebb, az apály hosszabb lesz, ahogy az animáció is mutatja.</p>
+</section>
+
+<section class="card">
+<h2>Források és korlátok</h2>
+<ul>
+<li>Laplace árapály-egyenletei: a sekélyvízi egyenletek a forgó gömbön (Laplace 1775–76); a rezonancia-, a Rossby-sugár- és a karakterisztikás megoldás szokásos tankönyvi levezetések.</li>
+<li>A Fundy-öböl és az Ungava-öböl rezonanciája (a kb. 13 órás sajátperiódus és a 16 m-es árapály): <a href="https://tides.gc.ca/en/about-tides-and-currents" target="_blank" rel="noopener">Canadian Hydrographic Service</a>.</li>
+<li>A méretek és paraméterek <b>szemléltető értékek</b>. A valódi medencék alakja és mélysége sokkal bonyolultabb, ezért a valós előrejelzés harmonikus állandókra vagy számítógépes óceánmodellekre épül.</li>
+<li>A súrlódás a modellekben lineáris. A valóságban a fenéksúrlódás nemlineáris.</li>
+</ul>
+<p><a href="index.html">← Vissza az árapály-előrejelző főoldalra</a></p>
+</section>
+</main>
+<script>
+(function(){
+var G=9.81,OM=7.292e-5,D2R=Math.PI/180;
+function $(i){return document.getElementById(i)}
+function num(x,n){return x.toFixed(n).replace(".",",")}
+function cmul(p,q){return[p[0]*q[0]-p[1]*q[1],p[0]*q[1]+p[1]*q[0]]}
+function cdiv(p,q){var d=q[0]*q[0]+q[1]*q[1];return[(p[0]*q[0]+p[1]*q[1])/d,(p[1]*q[0]-p[0]*q[1])/d]}
+function ccos(z){return[Math.cos(z[0])*Math.cosh(z[1]),-Math.sin(z[0])*Math.sinh(z[1])]}
+function csin(z){return[Math.sin(z[0])*Math.cosh(z[1]),Math.cos(z[0])*Math.sinh(z[1])]}
+function cabs(z){return Math.hypot(z[0],z[1])}
+// ---------- A: csatorna-rezonancia
+var A={tt:0,play:true,last:0,s:null};
+function aSolve(Thours){
+ var L=+$("aL").value*1000,h=+$("ah").value,r=+$("ar").value*1e-5,c=Math.sqrt(G*h);
+ var w=2*Math.PI/(Thours*3600),mod=Math.hypot(w*w,w*r),arg=Math.atan2(w*r,w*w),sq=Math.sqrt(mod);
+ var k=[sq*Math.cos(arg/2)/c,sq*Math.sin(arg/2)/c];
+ var den=ccos([k[0]*L,k[1]*L]);
+ return{L:L,h:h,r:r,c:c,w:w,k:k,den:den};
+}
+function aGain(Th){var s=aSolve(Th);return 1/cabs(s.den)}
+function aZ(s,x){return cdiv(ccos([s.k[0]*x,s.k[1]*x]),s.den)}
+function aU(s,x){var n=cmul(s.k,csin([s.k[0]*x,s.k[1]*x]));var d=cmul(s.den,[s.r,-s.w]);var q=cdiv(n,d);return[G*q[0],G*q[1]]}
+function aRe(z,wt){return z[0]*Math.cos(wt)+z[1]*Math.sin(wt)}
+function aUpdate(){
+ var T=+$("aT").value,s=aSolve(T);A.s=s;
+ $("aLv").textContent=$("aL").value;$("ahv").textContent=$("ah").value;$("arv").textContent=num(+$("ar").value,1);$("aTv").textContent=num(T,2);
+ var T0=4*s.L/s.c/3600,g=1/cabs(s.den),z0=aZ(s,0),phi=Math.atan2(z0[1],z0[0]),lag=phi/s.w/3600;
+ $("aC").textContent=num(s.c,1)+" m/s";$("aT0").textContent=num(T0,1)+" óra";$("aG").textContent=num(g,1)+"×";$("aLag").textContent=num(lag,1)+" óra";
+ var d=Math.abs(T-T0)/T0;
+ $("aMsg").textContent=d<0.1?"Közel van a rezonanciához: az öböl végén a bejárati amplitúdó "+num(g,1)+"-szerese jelenik meg.":(T0<T?"A sajátperiódus rövidebb, mint a gerjesztés: az öböl a gerjesztésnél gyorsabban követi a tengert, az erősítés mérsékelt.":"A sajátperiódus hosszabb, mint a gerjesztés: az öböl lassabban reagál, ezért kisebb az erősítés.");
+ aCurve(T,T0);aDraw();
+}
+function aCurve(T,T0){
+ var pts=[],i,Tm,gm=1,g,x,y,sv="",d="",X=function(t){return 50+(t-4)/36*570},mx=1;
+ for(i=0;i<=180;i++){Tm=4+36*i/180;g=aGain(Tm);pts.push([Tm,g]);if(g>mx)mx=g}
+ var top=Math.min(Math.max(mx*1.08,3),25);
+ var Y=function(g){return 140-Math.min(g,top)/top*120};
+ for(i=0;i<=4;i++){var v=top*i/4;sv+='<line x1="50" x2="620" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--bd)"/><text x="44" y="'+(Y(v)+3)+'" text-anchor="end" font-size="9" fill="var(--mut)">'+num(v,0)+'×</text>'}
+ for(Tm=4;Tm<=40;Tm+=6)sv+='<text x="'+X(Tm)+'" y="158" text-anchor="middle" font-size="9" fill="var(--mut)">'+Tm+' h</text>';
+ pts.forEach(function(p,j){d+=(j?"L":"M")+X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)});
+ sv+='<path d="'+d+'" fill="none" stroke="var(--ac)" stroke-width="2"/>';
+ if(T0>=4&&T0<=40)sv+='<line x1="'+X(T0)+'" x2="'+X(T0)+'" y1="20" y2="140" stroke="var(--ac2)" stroke-dasharray="4 3"/><text x="'+X(T0)+'" y="14" text-anchor="middle" font-size="9" fill="var(--ac2)">T₀ = '+num(T0,1)+' h</text>';
+ [[12.42,"M2"],[23.93,"K1"]].forEach(function(m){sv+='<line x1="'+X(m[0])+'" x2="'+X(m[0])+'" y1="132" y2="140" stroke="var(--mut)"/><text x="'+X(m[0])+'" y="150" text-anchor="middle" font-size="8" fill="var(--mut)">'+m[1]+'</text>'});
+ var gc=aGain(T);sv+='<circle cx="'+X(T)+'" cy="'+Y(gc)+'" r="5" fill="#e03c3c"/><text x="620" y="12" text-anchor="end" font-size="9" fill="var(--mut)">erősítés a periódus függvényében</text>';
+ $("aRc").innerHTML=sv;
+}
+function aDraw(){
+ var s=A.s,i,n=60,wt=s.w*A.tt*3600,zs=[],us=[],mxz=0.5,mxu=1e-9,x,z,u;
+ for(i=0;i<=n;i++){x=s.L*i/n;z=aZ(s,x);u=aU(s,x);zs.push(z);us.push(u);if(cabs(z)>mxz)mxz=cabs(z);if(cabs(u)>mxu)mxu=cabs(u)}
+ var S=38/mxz,y0=105,xl=40,xr=600,W=xr-xl,d="",sv="";
+ for(i=0;i<=n;i++){d+=(i?"L":"M")+(xl+W*i/n).toFixed(1)+","+(y0-S*aRe(zs[i],wt)).toFixed(1)}
+ sv+='<path d="'+d+' L'+xr+',175 L'+xl+',175 Z" fill="var(--water)" opacity=".55"/><path d="'+d+'" fill="none" stroke="var(--ac)" stroke-width="2"/>';
+ sv+='<rect x="'+xl+'" y="175" width="'+W+'" height="12" fill="#8a7a62" opacity=".7"/><line x1="'+xl+'" x2="'+xl+'" y1="40" y2="187" stroke="var(--tx)" stroke-width="3"/>';
+ sv+='<line x1="'+xl+'" x2="'+xr+'" y1="'+y0+'" y2="'+y0+'" stroke="var(--mut)" stroke-dasharray="2 4"/>';
+ sv+='<text x="'+xl+'" y="34" font-size="11" fill="var(--tx)">zárt vég (fal)</text><text x="'+xr+'" y="34" text-anchor="end" font-size="11" fill="var(--tx)">nyílt tenger (gerjesztés) →</text>';
+ for(i=0;i<=12;i++){var k=Math.round(i*n/12),u2=aRe(us[k],wt)/mxu*26,xx=xl+W*k/n;
+  sv+='<line x1="'+xx+'" x2="'+(xx+u2)+'" y1="150" y2="150" stroke="var(--tx)" stroke-width="2"/>';
+  if(Math.abs(u2)>3)sv+='<polygon points="'+(xx+u2)+',150 '+(xx+u2-Math.sign(u2)*6)+',146 '+(xx+u2-Math.sign(u2)*6)+',154" fill="var(--tx)"/>'}
+ sv+='<text x="'+(xl+4)+'" y="204" font-size="9" fill="var(--mut)">nyilak: a vízsebesség iránya és relatív nagysága; függőleges nagyítás: ×'+num(S,1)+' px/m</text>';
+ sv+='<text x="320" y="222" text-anchor="middle" font-size="10" fill="var(--mut)">hossz: '+$("aL").value+' km, mélység: '+$("ah").value+' m</text>';
+ $("aSv").innerHTML=sv;
+ // időgörbe
+ var W2=640,tsv="",d1="",d2="",t,mx2=Math.max(1,1/cabs(s.den))*1.1,T=+$("aT").value,sy=function(v){return 75-v/mx2*60},sx=function(t){return 40+t/48*590};
+ for(var yy=-1;yy<=1;yy++)tsv+='<line x1="40" x2="630" y1="'+sy(yy*mx2*0.9)+'" y2="'+sy(yy*mx2*0.9)+'" stroke="var(--bd)"/>';
+ for(t=0;t<=48;t+=6)tsv+='<line x1="'+sx(t)+'" x2="'+sx(t)+'" y1="15" y2="135" stroke="var(--bd)"/><text x="'+sx(t)+'" y="147" text-anchor="middle" font-size="9" fill="var(--mut)">'+t+' h</text>';
+ var z0=aZ(s,0);
+ for(t=0;t<=48;t+=0.25){var ww=s.w*t*3600;d1+=(t?"L":"M")+sx(t).toFixed(1)+","+sy(Math.cos(ww)).toFixed(1);d2+=(t?"L":"M")+sx(t).toFixed(1)+","+sy(aRe(z0,ww)).toFixed(1)}
+ tsv+='<path d="'+d1+'" fill="none" stroke="var(--mut)" stroke-width="1.5"/><path d="'+d2+'" fill="none" stroke="var(--ac)" stroke-width="2"/>';
+ var tc=A.tt%48;tsv+='<line x1="'+sx(tc)+'" x2="'+sx(tc)+'" y1="15" y2="135" stroke="#e03c3c" stroke-width="1.5"/>';
+ tsv+='<text x="44" y="12" font-size="9" fill="var(--mut)">szürke: tenger az öböl bejáratánál (A = 1) · kék: vízszint az öböl végén</text>';
+ $("aTs").innerHTML=tsv;
+}
+// ---------- B: amfidromikus pont
+var B={tt:0,play:true,last:0,img:null,R:0,amp:null,ang:null,ctx:null};
+function bSetup(){
+ var phi=+$("bP").value,h=+$("bH").value;
+ $("bPv").textContent=phi;$("bHv").textContent=h;
+ var f=2*OM*Math.sin(phi*D2R),c=Math.sqrt(G*h),R=Math.abs(f)<1e-9?1e9:c/Math.abs(f)/1000;
+ B.f=f;B.c=c;B.Rkm=R;
+ var Rp=Math.min(R,3000)*95/3000;B.Rp=Math.max(Rp,3);
+ $("bF").textContent=num(f*1e5,2)+"·10⁻⁵ 1/s";
+ $("bR").textContent=R>9999?"∞ (f ≈ 0)":Math.round(R).toLocaleString("hu-HU")+" km";
+ $("bD").textContent=Math.abs(phi)<2?"nincs forgás":(phi>0?"↺ óramutatóval ellentétes":"↻ óramutató irányú");
+ B.s=phi>=0?1:-1;
+ var cv=$("amc"),N=200,i,j,x,y,r,a;
+ B.amp=new Float32Array(N*N);B.ang=new Float32Array(N*N);
+ for(j=0;j<N;j++)for(i=0;i<N;i++){x=i-N/2+0.5;y=N/2-j-0.5;r=Math.hypot(x,y);B.amp[j*N+i]=r>98?-1:Math.tanh(r/B.Rp);B.ang[j*N+i]=Math.atan2(y,x)}
+ B.ctx=cv.getContext("2d");B.img=B.ctx.createImageData(N,N);
+ var T=12.42,sv="";
+ for(var k=0;k<12;k++){var th=k*30*D2R,hr=(B.s>0?th:(2*Math.PI-th))/(2*Math.PI)*T,hh=hr%T;
+  sv+='<line x1="100" y1="100" x2="'+(100+96*Math.cos(th)).toFixed(1)+'" y2="'+(100-96*Math.sin(th)).toFixed(1)+'" stroke="#000" stroke-opacity=".35" stroke-width=".6"/><text x="'+(100+88*Math.cos(th)).toFixed(1)+'" y="'+(100-88*Math.sin(th)+3).toFixed(1)+'" text-anchor="middle" font-size="8" fill="#111" stroke="#fff" stroke-width=".6" paint-order="stroke">'+num(hh,1)+' h</text>'}
+ sv+='<circle cx="100" cy="100" r="'+Math.min(B.Rp,97).toFixed(1)+'" fill="none" stroke="#000" stroke-opacity=".5" stroke-dasharray="3 2" stroke-width=".8"/><text x="100" y="'+(100-Math.min(B.Rp,97)-2).toFixed(1)+'" text-anchor="middle" font-size="8" fill="#111" stroke="#fff" stroke-width=".6" paint-order="stroke">R</text>';
+ sv+='<circle cx="100" cy="100" r="2.2" fill="#111"/><text x="100" y="109" text-anchor="middle" font-size="8" fill="#111" stroke="#fff" stroke-width=".6" paint-order="stroke">ζ = 0</text>';
+ B.pr=Math.min(1.3*B.Rp,80);B.pth=40*D2R;
+ sv+='<circle cx="'+(100+B.pr*Math.cos(B.pth)).toFixed(1)+'" cy="'+(100-B.pr*Math.sin(B.pth)).toFixed(1)+'" r="3.5" fill="#e03c3c" stroke="#fff" stroke-width=".8"/>';
+ $("amo").innerHTML=sv;
+ bDraw();
+}
+function bDraw(){
+ var N=200,d=B.img.data,w=2*Math.PI/12.42,ph=w*B.tt,i,a,v,k,r0,g0,b0;
+ for(i=0;i<N*N;i++){a=B.amp[i];k=i*4;
+  if(a<0){d[k+3]=0;continue}
+  v=a*Math.cos(ph-B.s*B.ang[i]);
+  if(v>=0){r0=245+(235-245)*v;g0=245+(130-245)*v;b0=245+(30-245)*v}else{v=-v;r0=245+(40-245)*v;g0=245+(100-245)*v;b0=245+(200-245)*v}
+  d[k]=r0;d[k+1]=g0;d[k+2]=b0;d[k+3]=255}
+ B.ctx.putImageData(B.img,0,0);
+ var zp=Math.tanh(B.pr/B.Rp)*Math.cos(ph-B.s*B.pth);
+ $("bZ").textContent=num(zp*100,0)+" % (max.: "+num(Math.tanh(B.pr/B.Rp)*100,0)+" %)";
+}
+// ---------- C: nemlineáris torzulás
+var C={tt:0,play:true,last:0};
+function cUpdate(){
+ var h=+$("cH").value,Am=+$("cA").value,c0=Math.sqrt(G*h),T=12.42*3600,lam=c0*T,tb=h*T/(3*Math.PI*Am);
+ $("cHv").textContent=h;$("cAv").textContent=num(Am,1);
+ $("cL").textContent=Math.round(lam/1000).toLocaleString("hu-HU")+" km";
+ $("cTb").textContent=num(tb/3600,1)+" óra";
+ C.h=h;C.A=Am;C.c0=c0;C.T=T;C.lam=lam;C.tb=tb;C.tmax=tb*1.25;
+ if(C.tt>C.tmax)C.tt=0;
+ cDraw();
+}
+function cDraw(){
+ var h=C.h,Am=C.A,c0=C.c0,lam=C.lam,t=C.tt,tb=C.tb,N=400,i,xi,z,xp,d="",d0="",dr="",sv="",xs=[],zs=[];
+ var S=70/Math.max(Am,1),X=function(x){return 30+(x/lam+0.25)/1.5*580},Y=function(z){return 105-S*z};
+ for(i=0;i<=N;i++){xi=lam*i/N;z=Am*Math.cos(2*Math.PI*xi/lam);xp=xi+1.5*c0*z/h*t;xs.push(xp);zs.push(z)}
+ for(i=0;i<=N;i++){d0+=(i?"L":"M")+X(lam*i/N).toFixed(1)+","+Y(Am*Math.cos(2*Math.PI*i/N)).toFixed(1)}
+ for(i=0;i<=N;i++){d+=(i?"L":"M")+X(xs[i]).toFixed(1)+","+Y(zs[i]).toFixed(1)}
+ var broken=t>tb;
+ for(var gx=-0.25;gx<=1.25;gx+=0.25)sv+='<line x1="'+X(gx*lam)+'" x2="'+X(gx*lam)+'" y1="20" y2="190" stroke="var(--bd)"/>';
+ sv+='<line x1="30" x2="610" y1="105" y2="105" stroke="var(--mut)" stroke-dasharray="2 4"/>';
+ sv+='<path d="'+d0+'" fill="none" stroke="var(--mut)" stroke-dasharray="4 3"/>';
+ sv+='<path d="'+d+'" fill="none" stroke="'+(broken?'#e03c3c':'var(--ac)')+'" stroke-width="2.5"/>';
+ sv+='<path d="'+d+' L'+X(xs[N])+',190 L'+X(xs[0])+',190 Z" fill="var(--water)" opacity="'+(broken?0:0.35)+'"/>';
+ sv+='<text x="34" y="16" font-size="10" fill="var(--mut)">haladás iránya →   (t = '+num(t/3600,1)+' h)</text>';
+ if(broken)sv+='<text x="320" y="204" text-anchor="middle" font-size="11" fill="#e03c3c">hullámtörés (tidal bore): a modell innen már nem érvényes</text>';
+ else sv+='<text x="320" y="204" text-anchor="middle" font-size="10" fill="var(--mut)">a hullám eleje (jobb oldal) egyre meredekebb, a hátulja laposabb</text>';
+ $("cSv").innerHTML=sv;
+ var rise=Math.max(0,C.T/2-3*Am*t/h),Th=C.T/3600;
+ var riseH=rise/3600,fallH=Th-riseH;
+ $("cRF").textContent=broken?"—":num(riseH,1)+" h / "+num(fallH,1)+" h";
+ if(broken){$("cM4").textContent="—";return}
+ // Fourier: egyenletes rács a [xs[0], xs[0]+lam] intervallumon
+ var M=128,pr=new Array(M),j=0,x0=xs[0],xq,f;
+ for(i=0;i<M;i++){xq=x0+lam*i/M;while(j<N-1&&xs[j+1]<xq)j++;f=(xq-xs[j])/(xs[j+1]-xs[j]||1);pr[i]=zs[j]+f*(zs[j+1]-zs[j])}
+ var a1=0,b1=0,a2=0,b2=0;
+ for(i=0;i<M;i++){var th=2*Math.PI*i/M;a1+=pr[i]*Math.cos(th);b1+=pr[i]*Math.sin(th);a2+=pr[i]*Math.cos(2*th);b2+=pr[i]*Math.sin(2*th)}
+ var m1=Math.hypot(a1,b1),m2=Math.hypot(a2,b2);
+ $("cM4").textContent=num(m2/m1*100,1)+" %";
+}
+// ---------- vezérlés + animáció
+["aL","ah","ar","aT"].forEach(function(id){$(id).addEventListener("input",aUpdate)});
+Array.prototype.forEach.call(document.querySelectorAll("#sa button[data-T]"),function(b){b.addEventListener("click",function(){var T=+this.getAttribute("data-T");if(!T){A.play=!A.play;this.textContent=A.play?"⏸ Szünet":"▶ Lejátszás";return}$("aT").value=T;aUpdate()})});
+$("aF").addEventListener("click",function(){$("aL").value=310;$("ah").value=70;$("ar").value=3;$("aT").value=12.42;aUpdate()});
+$("aB").addEventListener("click",function(){$("aL").value=60;$("ah").value=150;$("ar").value=3;$("aT").value=12.42;aUpdate()});
+["bP","bH"].forEach(function(id){$(id).addEventListener("input",bSetup)});
+$("bPl").addEventListener("click",function(){B.play=!B.play;this.textContent=B.play?"⏸ Szünet":"▶ Lejátszás"});
+["cH","cA"].forEach(function(id){$(id).addEventListener("input",cUpdate)});
+$("cPl").addEventListener("click",function(){C.play=!C.play;this.textContent=C.play?"⏸ Szünet":"▶ Lejátszás"});
+var last=0;
+function frame(ts){
+ var dt=last?Math.min(0.1,(ts-last)/1000):0;last=ts;
+ if(A.play){A.tt+=dt*2;if(A.tt>480)A.tt=0;aDraw()}
+ if(B.play){B.tt+=dt*0.9;bDraw()}
+ if(C.play){C.tt+=dt*C.tb*0.12;if(C.tt>C.tmax)C.tt=0;cDraw()}
+ requestAnimationFrame(frame);
+}
+aUpdate();bSetup();cUpdate();
+window.__lap={aSolve:aSolve,aGain:aGain,B:B,C:C,A:A};
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

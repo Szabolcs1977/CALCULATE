@@ -1,6 +1,6 @@
 # Árapály-előrejelző – oktatóoldal
 
-Magyar nyelvű, interaktív oktatóoldal az apályról és a dagályról. Egyetlen önálló HTML-fájl (`index.html`), szerver és build nélkül.
+Magyar nyelvű, interaktív oktatóoldal az apályról és a dagályról. Önálló HTML-fájlok (`index.html`, `laplace.html`), szerver és build nélkül.
 
 ## Mit tud?
 - 20 kikötő választása világtérképen vagy listából, Google Térkép-hivatkozással
@@ -10,10 +10,11 @@ Magyar nyelvű, interaktív oktatóoldal az apályról és a dagályról. Egyetl
 - Föld–Hold–Nap animáció holdfázisokkal, a Hold földközelségével és az ekliptikától való eltérésével
 - Teljes holdfogyatkozások jelölése, kikötőnkénti láthatósággal
 - Opcionális 3D nézet (three.js)
+- Aloldal (`laplace.html`): a Laplace-féle árapály-egyenletek három animációval (öböl-rezonancia, amfidromikus pont, nemlineáris torzulás)
 
 ## Közzététel GitHub Pages-szel
 1. Hozz létre egy új repót a GitHubon.
-2. Töltsd fel a fájlokat (`index.html`, `README.md`, `.nojekyll`) az *Add file → Upload files* menüvel.
+2. Töltsd fel a fájlokat (`index.html`, `laplace.html`, `README.md`, `.nojekyll`) az *Add file → Upload files* menüvel.
 3. *Settings → Pages* → *Deploy from a branch* → a `main` ág, `/ (root)` mappa → *Save*.
 4. Pár perc múlva az oldal a `https://<felhasználónév>.github.io/<repónév>/` címen elérhető.
 

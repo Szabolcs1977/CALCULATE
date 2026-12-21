@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Árapály-előrejelző – kikötők, képletek, animáció, holdfogyatkozás</title>
-<meta name="claude:search" content="Magyar oktatóoldal az árapályról: 20 kikötő világtérképen, harmonikus állandók (New Yorknál és San Franciscóban hivatalos NOAA adatok), levezetés a gravitációs törvénytől, animáció a Föld, Hold és Nap helyzetéről holdfázisokkal és teljes holdfogyatkozások jelölésével. Külön animáció a szizígiaárról (nagydagály, összeadódó hatás) és a kvadratúraárról (kisdagály, kioltó hatás). Az animáció a Hold földközelségét és az ekliptikától való eltérését (csomópontok) is jelöli. Opcionális 3D nézet (three.js) a Földről, a Hold pályájáról és az árapály-dudorokról.">
+<meta name="claude:search" content="Magyar nyelvű interaktív árapály-szimuláció fizikai elméleti háttérrel: 20 kikötő világtérképen, harmonikus állandók (New Yorknál és San Franciscóban hivatalos NOAA adatok), levezetés a gravitációs törvénytől, animáció a Föld, Hold és Nap helyzetéről holdfázisokkal és teljes holdfogyatkozások jelölésével. Külön animáció a szizígiaárról (nagydagály, összeadódó hatás) és a kvadratúraárról (kisdagály, kioltó hatás). Az animáció a Hold földközelségét és az ekliptikától való eltérését (csomópontok) is jelöli. Opcionális 3D nézet (three.js) a Földről, a Hold pályájáról, a Nap helyéről és a Hold ekliptikával bezárt szögéről, valamint az árapály-dudorokról. Hivatalos előrejelzésekre mutató ellenőrző linkek és képletek nélküli magyarázat az előrejelzés működéséről, valamint a Laplace-féle árapály-egyenletek.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#f6f8fb;--card:#fff;--tx:#14202e;--mut:#5b6b7c;--ac:#0b6fb8;--ac2:#d97a00;--bd:#dbe3ec;--water:#4aa3df;--land:#c9d3c0;--red:#c0392b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -17,6 +17,8 @@ h1{font-size:1.8rem;margin:.2em 0}h2{font-size:1.25rem;margin:0 0 .5em;color:var
 .note{background:var(--bg);border:1px dashed var(--ac2);border-radius:10px;padding:8px 12px;font-size:.9rem}
 .f{font:1.1rem/1.5 Georgia,"Times New Roman",serif;background:var(--bg);border-left:4px solid var(--ac);padding:8px 12px;margin:8px 0;overflow-x:auto;white-space:nowrap}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid.has3 #sp{grid-area:1/1}.grid.has3 #v3{grid-area:1/2}.grid.has3{align-items:start}.grid.has3>div:not(#v3):not(#v3n){grid-area:2/1/3/3}.grid.has3>#v3n{grid-area:3/1/4/3}
+@media(max-width:720px){.grid.has3 #sp,.grid.has3 #v3,.grid.has3>div:not(#v3):not(#v3n){grid-area:auto}.grid.has3>#v3n{grid-area:auto}}
 @media(max-width:720px){.grid{grid-template-columns:1fr}}
 select,input[type=date]{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
 input[type=range]{width:100%}
@@ -37,8 +39,24 @@ tr.er{cursor:pointer}tr.er:hover{background:var(--bg)}
 <body>
 <main>
 <h1>🌊 Árapály-előrejelző kikötőkre</h1>
-<p>Válassz kikötőt, nézd végig a levezetést a gravitációs törvénytől a vízszintig, majd játszd le, ahogy a Föld, a Hold és a Nap mozgása létrehozza a dagályt és az apályt. Az animáció a holdfázisokat és a teljes holdfogyatkozásokat is jelöli.</p>
-<p class="note">⚠️ Oktatási modell, nem navigációs előrejelzés. <b>Hivatalos harmonikus állandók (NOAA CO-OPS) csak New Yorkhoz és San Franciscóhoz vannak beépítve</b> (zöld pont a térképen). A többi 18 kikötő állandói <b>szemléltető becslések</b> (narancs pont). A Hold és a Nap helyzete valós csillagászati képletekből, a teljes holdfogyatkozások időpontjai a NASA katalógusából származnak. Időpontok: UTC.</p>
+<p><b>Fizikai háttér.</b> Az árapályt a vonzóerő térbeli egyenetlensége hozza létre. A Föld és a Hold közös tömegközéppont körül szabadesésben kerül, ezért a Föld közepén a Hold vonzását a keringésből adódó tehetetlenségi erő éppen kiegyenlíti. A Hold felőli oldalon a vonzás ennél erősebb, a túloldalon gyengébb, az erre merőleges irányban pedig a vonzás iránya tér el kissé. A maradék erő az <b>árapályerő</b>: a távolság <b>köbe</b>l csökken, és két, egymással szemben álló dudort hoz létre. A potenciálja:</p>
+<div class="f">Φ = −(G·M·R²/d³) · P₂(cos ψ), &nbsp; P₂(x) = (3x² − 1)/2</div>
+<p>M a vonzó test tömege, d a távolsága, R a Föld sugara, ψ a vonzó test és a vizsgált pont iránya közötti szög. Ha a vízfelszín mindig ekvipotenciális volna (<b>egyensúlyi elmélet</b>), a Hold és a Nap együtt kb. 0,5–0,8 m-es dagályt hozna. A valóságos óceán válasza azonban <b>dinamikus</b>: a mélység, a partok, a Coriolis-erő és a súrlódás (Laplace-féle árapály-egyenletek) alakítja, a medencék saját lengése (rezonancia) pedig a gerjesztés frekvenciájához közel is eshet. A Fundy-öböl vízének sajátperiódusa kb. 13 óra, közel a 12,42 órás gerjesztéshez, ezért itt a legnagyobb a vízszintkülönbség (kb. 16 m). Mivel a gerjesztés csillagászatilag pontosan ismert, a válasz jó közelítéssel lineáris: a vízszint felbontható szabályos hullámokra (M2, S2, K1, O1 stb.), egy kikötő viselkedését pedig néhány amplitúdó és fáziskésés írja le.</p>
+<p><b>Laplace-féle árapály-egyenletek.</b> Az óceán válaszát a forgó Földön a sekélyvízi (hosszúhullám-) közelítésben a Laplace-féle árapály-egyenletek írják le. Itt φ a földrajzi szélesség, λ a hosszúság, t az idő:</p>
+<div class="f">∂u/∂t − 2Ω·sin φ · v = − g/(a·cos φ) · ∂(ζ − ζ<sub>eq</sub>)/∂λ − r·u</div>
+<div class="f">∂v/∂t + 2Ω·sin φ · u = − g/a · ∂(ζ − ζ<sub>eq</sub>)/∂φ − r·v</div>
+<div class="f">∂ζ/∂t + 1/(a·cos φ) · [ ∂(h·u)/∂λ + ∂(h·v·cos φ)/∂φ ] = 0</div>
+<ul>
+<li><b>u, v:</b> a mélységre átlagolt vízsebesség kelet, illetve észak felé (m/s).</li>
+<li><b>ζ:</b> a tengerfelszín emelkedése. <b>ζ<sub>eq</sub> = Φ/g</b> az egyensúlyi árapály, vagyis az előbbi potenciálból számolt „gerjesztés”: ez hajtja az óceánt.</li>
+<li><b>h(φ, λ):</b> a vízmélység. <b>a:</b> a Föld sugara, <b>g:</b> a nehézségi gyorsulás, <b>Ω:</b> a Föld forgási szögsebessége (7,292·10<sup>-5</sup> rad/s), a 2Ω·sin φ tag a Coriolis-hatás.</li>
+<li><b>r:</b> a (lineárisnak vett) fenéksúrlódási együttható. A valóságban a súrlódás nemlineáris (≈ |u|·u).</li>
+</ul>
+<p class="note"><b>▶ Animációk az egyenletekhez:</b> <a href="laplace.html">Laplace-féle árapály-egyenletek – rezonancia, amfidromikus pont, nemlineáris torzulás</a>.</p>
+<p>Az első két egyenlet a <b>mozgásegyenlet</b> (Newton II. törvénye): a víz gyorsulását a Coriolis-erő, a vízszint lejtéséből adódó nyomáskülönbség (ζ − ζ<sub>eq</sub>, azaz az, hogy a felszín mennyire tér el a gerjesztés által kívánt alaktól) és a súrlódás alakítja. A harmadik a <b>folytonossági egyenlet</b> (tömegmegmaradás): a vízszint ott emelkedik, ahol a víz összetorlódik. Ha a gerjesztés ω<sub>i</sub> frekvenciájú összetevők összege, ζ<sub>eq</sub> = Σ H<sub>i</sub>·cos(ω<sub>i</sub>t + …), akkor a (lineáris) egyenletek megoldása is ugyanezeken a frekvenciákon rezeg:</p>
+<div class="f">ζ(φ, λ, t) = Σ A<sub>i</sub>(φ, λ) · cos( ω<sub>i</sub>·t − G<sub>i</sub>(φ, λ) )</div>
+<p>Az A<sub>i</sub> és G<sub>i</sub> a <b>harmonikus állandók</b>: nem a csillagászatból, hanem a medence alakjából (h és a partvonal) adódnak, ezért különböznek kikötőnként. Ez a felbontás az oka annak, hogy az előrejelzés összetevőkre bontható. Sekély vízben a nemlineáris tagok (súrlódás, a mozgás saját sebességtagjai) új frekvenciákat is keltenek, ezek a „sekélyvízi” összetevők (M4, M6, MS4 és társaik, amelyek például a New York-i állandók között is szerepelnek). A mai globális árapálymodellek (pl. FES, TPXO) ezeket az egyenleteket oldják meg számítógéppel, kiegészítve az óceán saját vonzásának és a tengerfenék deformációjának hatásával (ζ<sub>eq</sub> helyett ζ<sub>eq</sub> + ζ<sub>SAL</sub>), és mért adatokkal illesztik őket.</p>
+<p class="note">⚠️ Ez nem hivatalos előrejelzés, és navigációra nem használható (az összevetéshez lásd a 2. szakaszt). <b>Hivatalos harmonikus állandók (NOAA CO-OPS) csak New Yorkhoz és San Franciscóhoz vannak beépítve</b> (zöld pont a térképen). A többi 18 kikötő állandói <b>szemléltető becslések</b> (narancs pont). A Hold és a Nap helyzete valós csillagászati képletekből, a teljes holdfogyatkozások időpontjai a NASA katalógusából származnak. Időpontok: UTC.</p>
 
 <section class="card">
 <h2>1. Kikötőválasztás</h2>
@@ -47,8 +65,41 @@ tr.er{cursor:pointer}tr.er:hover{background:var(--bg)}
 <div class="grid"><table id="info"></table><div><div id="type"></div><div class="row"><a id="gm" class="btn" target="_blank" rel="noopener">Megnyitás a Google Térképen</a><button type="button" id="goct">Az összetevők magyarázata</button></div></div></div>
 </section>
 
+<section class='card' id='chk'>
+<h2>2. Ellenőrzés hivatalos előrejelzéssel</h2>
+<p>A modell eredményét érdemes összevetni a nemzeti szolgálatok hivatalos előrejelzésével. <b>A kiválasztott kikötő hivatalos oldala:</b> <span id='ofl'></span></p>
+<div class='tw'><table>
+<tr><th>Szolgálat</th><th>Kikötők az oldalon</th><th>Megjegyzés</th></tr>
+<tr><td><a href='https://tidesandcurrents.noaa.gov/' target='_blank' rel='noopener'>NOAA CO-OPS</a></td><td>New York, San Francisco, Boston, Anchorage</td><td>A New York-i és a San Franciscó-i állandók innen származnak, ezért ezeknél kell a legjobb egyezést látnod.</td></tr>
+<tr><td><a href='https://easytide.admiralty.co.uk/' target='_blank' rel='noopener'>ADMIRALTY EasyTide (UKHO)</a></td><td>Avonmouth, Dover</td><td>7 napos előrejelzés, a térképi szint (Chart Datum) feletti magassággal. A szolgáltató szerint hajkók navigációjához nem használható.</td></tr>
+<tr><td><a href='https://tides.gc.ca/' target='_blank' rel='noopener'>Kanadai Hidrográfiai Szolgálat (CHS)</a></td><td>Burntcoat Head (Fundy-öböl)</td><td>A burntcoati vízszintmérő már nem üzemel, ezért a közeli referencia- és másodlagos kikötők előrejelzése használható.</td></tr>
+<tr><td>Más országok hidrográfiai szolgálatai</td><td>a többi kikötő</td><td>A saját ország szolgálatának oldalát érdemes keresni (pl. Franciaország: SHOM, Németország: BSH, Hollandia: Rijkswaterstaat, Japán: JMA, Dél-Korea: KHOA, Ausztrália: BOM). Ezekhez nem tettem be ellenőrzött hivatkozást.</td></tr>
+</table></div>
+<p><b>Mit hasonlíts össze?</b></p>
+<ul>
+<li>A <b>dagály és az apály időpontját</b> és a <b>hullámmagasságot</b> (a legmagasabb és a legalacsonyabb vízszint közti különbséget), ne a vízszint abszolút értékét. A hivatalos oldalak más alapszinthez viszonyítanak (pl. a UKHO a térképi szinthez), ez a modell a középszinthez.</li>
+<li>A hivatalos oldalak <b>helyi időt</b> mutatnak, ez az oldal UTC-t.</li>
+<li>A hivatalos előrejelzés csak a csillagászati árapályt tartalmazza, a szél és a légnyomás hatását nem. A valódi vízszint ettől eltérhet.</li>
+<li>A <b>becsült állandójú kikötőknél</b> nagyobb eltérésre számíts (akár órákra és több deciméterre). Ez a becslés korlátait mutatja, nem a hivatalos adat hibáját.</li>
+</ul>
+</section>
+
+<section class='card' id='how'>
+<h2>3. Hogyan működik az előrejelzés? (képletek nélkül)</h2>
+<ol>
+<li><b>Mérés.</b> A kikötőben egy vízszintmérő (árapálymérő) hosszabb ideig, általában legalább egy évig, sűrűn feljegyzi a vízszintet. Minél hosszabb a mérés, annál jobb.</li>
+<li><b>Szétszedés.</b> A mért, szabálytalannak látszó görbét szabályos hullámokra bontják, ahogy egy akkordot hangokra. Minden hullám a Hold, a Nap vagy a pályájuk egy szabályos mozgásának felel meg, és kettő szám írja le: mekkora, és mikor éri el a csúcsát. Ez a kikötő „ujjlenyomata”, hivatalosan harmonikus állandók, amelyeket adatbázisban őriznek.</li>
+<li><b>Összerakás.</b> A Hold és a Nap mozgása évtizedekre előre kiszámítható, ezért a hullámokat előre „kijátsszák”, és összeadják. Ebből lesz az éves árapálytáblázat. Nem kell hozzá újra mérni, ezért készülhet évekkel előre.</li>
+<li><b>Kikötőcsaládok.</b> Nem minden kikötőben van hosszú mérés. A kisebb, „másodlagos” kikötőkhöz egy közeli referenciakikötő előrejelzését adják meg úgy, hogy megmondják, mennyivel késik vagy siet az időpont, és hányszoros a magasság.</li>
+<li><b>Mi nincs benne.</b> A táblázat csak a csillagászati árapályt tartalmazza. A szél, a légnyomás, a folyók vize és a hullámzás hatását nem. Vihar idején ezért a valódi vízszint jelentősen eltérhet. A viharról (viharrár) külön számítógépes időjárás- és óceánmodellek adnak előrejelzést.</li>
+<li><b>Ahol nincs mérés.</b> A nyílt óceánon és a mértelen partszakaszokon számítógépes óceánmodellek (a mélység, a partok és a Coriolis-erő figyelembevételével) és műholdas magasságmérések adnak hasonló „ujjlenyomatot”.</li>
+<li><b>Pontosság.</b> Jó, hosszú mérésből származó állandókkal, nyugodt időben az időpont áltában néhány percen, a magasság néhány centiméteren, legfeljebb deciméteren belül egyezik a valósággal. Ezt a hivatalos szolgálatok folyamatosan ellenőrzik és frissítik.</li>
+</ol>
+<p><small>Ez az oldal ugyanezt teszi kicsiben: a hullámokat összeadja, de hivatalos állandoókat csak két kikötőhöz használ.</small></p>
+</section>
+
 <section class="card">
-<h2>2. Levezetés lépésről lépésre</h2>
+<h2>4. Levezetés lépésről lépésre</h2>
 <details open><summary>1. lépés – Newton gravitációs törvénye</summary>
 <div class="f">F = G · m<sub>1</sub> · m<sub>2</sub> / r²</div><div class="f">a = G · M / r²</div>
 <p>A vonzás a tömeggel egyenesen, a távolság négyzetével fordítottan arányos. G = 6,674·10<sup>-11</sup> N·m²/kg².</p></details>
@@ -71,13 +122,13 @@ tr.er{cursor:pointer}tr.er:hover{background:var(--bg)}
 </section>
 
 <section class="card">
-<h2>3. Teljes holdfogyatkozások (NASA-adatok)</h2>
+<h2>5. Teljes holdfogyatkozások (NASA-adatok)</h2>
 <p><small>Kattints egy sorra, és az animáció az adott fogyatkozásra ugrik.</small></p>
 <div class="tw"><table id="et"></table></div>
 </section>
 
 <section class="card" id="sn">
-<h2>4. Szizígia és kvadratúra: mikor adódik össze a Hold és a Nap hatása?</h2>
+<h2>6. Szizígia és kvadratúra: mikor adódik össze a Hold és a Nap hatása?</h2>
 <p>Mind a Hold, mind a Nap <b>két dudort</b> húz ki a vízburokban: egyet felé, egyet a vele ellentétes oldalon. Ha a két dudor tengelye egybeesik, a hatások összeadódnak. Ez <b>újholdkor</b> (a Hold a Nap felőli oldalon) és <b>teliholdkor</b> (a Hold a túloldalon) is így van: ez a szizígiaár, vagyis a nagydagály. Negyedholdkor a Nap dudora a Hold apályára esik, és részben kioltja: ez a kvadratúraár, azaz a kisdagály.</p>
 <div class="f">A = √( M² + S² + 2·M·S·cos 2θ ), M = 2,2 &nbsp; S = 1,0</div>
 <p><small>θ a Nap–Föld–Hold szög (újholdkor 0°, teliholdkor 180°, negyedkor 90°). Újholdnál és teliholdnál is cos 2θ = 1, ezért A = M + S = 3,2. Negyedkor cos 2θ = −1, ezért A = M − S = 1,2. A kettő aránya kb. 2,7.</small></p>
@@ -91,7 +142,7 @@ tr.er{cursor:pointer}tr.er:hover{background:var(--bg)}
 </section>
 
 <section class="card" id="anim">
-<h2>5. Animáció: Föld – Hold – Nap</h2>
+<h2>7. Animáció: Föld – Hold – Nap</h2>
 <div class="row">
 <label>Kezdő nap (UTC): <input type="date" id="d0"></label>
 <label>Hossz: <select id="dur"><option>1</option><option>2</option><option selected>3</option><option>5</option><option>7</option></select> nap</label>
@@ -101,11 +152,12 @@ tr.er{cursor:pointer}tr.er:hover{background:var(--bg)}
 <input type="range" id="tm" min="0" max="4320" step="10" value="0" aria-label="Idő">
 <p><b id="when"></b> – <span id="astro"></span></p>
 <div id="eb"></div>
-<div class="grid"><svg id="sp" viewBox="0 0 360 360" role="img" aria-label="Föld, Hold és Nap felülnézetből"></svg>
-<div><svg id="ch" viewBox="0 0 400 260" role="img" aria-label="Vízszintgörbe holdfázisokkal"></svg><div id="pl"></div><svg id="ch2" viewBox="0 0 400 200" role="img" aria-label="A Hold távolsága és az ekliptikától való eltérése"></svg><small>Piros pont: a kikötő a Földön. Kék vízburok: a Hold és a Nap vonzásából (eltúlozva). A Hold világos fele a Nap felé néz. Az ábra nem méretarányos, a Hold távolságának változása a felülnézeten ötszörösen túlzott. A holdfázisok időpontja ±1 óra pontosságú. <b>Földközelben</b> (kb. 357 000 km) a Hold árapályereje a d³ miatt akár 20–25%-kal nagyobb az átlagosnál. A β a Hold szögtávolsága az ekliptikától (legfeljebb ≈ 5,1°). A <b>csomópontoknál</b> (β = 0) lehet holdfogyatkozás teliholdkor, illetve napfogyatkozás újholdkor.</small></div></div>
-<div id='v3' style='display:none;margin-top:12px'><div id='v3c' style='width:100%;height:420px;border:1px solid var(--bd);border-radius:10px;background:#0b1220;color:#fff;touch-action:none;overflow:hidden'><p style='padding:12px'>3D nézet betöltése…</p></div>
-<div class='row'><label>Nagyítás <input type='range' id='z3' min='6' max='30' step='0.5' value='15'></label></div>
-<small>Húzással forgatható. Kék héj: az óceáni árapály-dudorok (a Hold és a Nap vonzásából, eltúlozva), a dudor tengelye a deklináció miatt kibillen az egyenlítőből. Szürke gömb: a Hold, sárga gömb: a Nap iránya. Sárga gyűrű: az ekliptika síkja, kék gyűrű: a Föld egyenlítője, szürke vonal: a Hold pályája (ahol átmegy a sárga gyűrűn, ott a csomópont). Sötét henger: a Föld árnyéka (a Hold vörösre sötétedik, ha teljesen belép). Piros pont: a kikötő. Méretek és távolságok nem valósághűek. A 3D nézet a three.js-t a cdnjs-ről tölti be, ehhez internetkapcsolat kell.</small></div>
+<div class="grid" id="g7"><svg id="sp" viewBox="0 0 360 360" role="img" aria-label="Föld, Hold és Nap felülnézetből"></svg>
+<div><svg id="ch" viewBox="0 0 400 260" role="img" aria-label="Vízszintgörbe holdfázisokkal"></svg><div id="pl"></div><svg id="ch2" viewBox="0 0 400 200" role="img" aria-label="A Hold távolsága és az ekliptikától való eltérése"></svg><small>Piros pont: a kikötő a Földön. Kék vízburok: a Hold és a Nap vonzásából (eltúlozva). A Hold világos fele a Nap felé néz. Az ábra nem méretarányos, a Hold távolságának változása a felülnézeten ötszörösen túlzott. A holdfázisok időpontja ±1 óra pontosságú. <b>Földközelben</b> (kb. 357 000 km) a Hold árapályereje a d³ miatt akár 20–25%-kal nagyobb az átlagosnál. A β a Hold szögtávolsága az ekliptikától (legfeljebb ≈ 5,1°). A <b>csomópontoknál</b> (β = 0) lehet holdfogyatkozás teliholdkor, illetve napfogyatkozás újholdkor.</small></div>
+<div id='v3' style='display:none'><div id='v3c' style='width:100%;height:420px;border:1px solid var(--bd);border-radius:10px;background:#0b1220;color:#fff;touch-action:none;overflow:hidden'><p style='padding:12px'>3D nézet betöltése…</p></div>
+<div id='v3i' style='margin:6px 0;font-size:.92rem'></div>
+<div class='row'><label>Nagyítás <input type='range' id='z3' min='6' max='40' step='0.5' value='26'></label></div>
+</div><div id='v3n' style='display:none'><small>Húzással forgatható. Kék héj: az óceáni árapály-dudorok (a Hold és a Nap vonzásából, eltúlozva), a dudor tengelye a deklináció miatt kibillen az egyenlítőből. Szürke gömb: a Hold, sárga gömb: a Nap (a Földtől sárga vonal vezet hozzá, a nagy sárga gyűrű a Nap látszólagos pályája, az ekliptika). A Hold pályájának szöge az ekliptikával (β): a narancs ív a Föld környékén a Hold iránya és az ekliptika síkjára vetített iránya között, a piros vonal a Hold és a sík közötti távolság. Sárga gyűrű: az ekliptika síkja, kék gyűrű: a Föld egyenlítője, szürke vonal: a Hold pályája (ahol átmegy a sárga gyűrűn, ott a csomópont). Sötét henger: a Föld árnyéka (a Hold vörösre sötétedik, ha teljesen belép). Piros pont: a kikötő. Méretek és távolságok nem valósághűek. A 3D nézet a three.js-t a cdnjs-ről tölti be, ehhez internetkapcsolat kell.</small></div></div>
 </section>
 </main>
 <script>
@@ -116,10 +168,12 @@ function num(x,n){return x.toFixed(n).replace(".",",")}
 function mod(x,m){return((x%m)+m)%m}
 function iso(ms){return new Date(ms).toISOString().slice(0,16).replace("T"," ")}
 var FT=0.3048;
+var NO='https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=',UK=['ADMIRALTY EasyTide (UKHO)','https://easytide.admiralty.co.uk/'];
+var OFF={0:['CHS – tides.gc.ca (Kanada)','https://tides.gc.ca/'],1:UK,3:UK,7:['NOAA CO-OPS – Boston (8443970)',NO+'8443970'],8:['NOAA CO-OPS – The Battery (8518750)',NO+'8518750'],9:['NOAA CO-OPS – San Francisco (9414290)',NO+'9414290'],10:['NOAA CO-OPS – Anchorage (9455920)',NO+'9455920']};
 var CD={M2:"A Hold fő félnapos hatása: naponta két dagály és két apály (12,42 óra). Általában a legnagyobb összetevő.",S2:"A Nap fő félnapos hatása (12,00 óra). Az M2-vel együtt adja a nagy- és kisdagály váltakozását.",N2:"A Hold ellipszispályája miatti javítás (12,66 óra): földközelben nagyobb, földtávolban kisebb a dagály.",K2:"A Hold és a Nap deklinációja miatti félnapos javítás (11,97 óra), az S2 finomítása.",K1:"Napi összetevő (23,93 óra) a Nap és a Hold deklinációjából. Emiatt lehet a két napi dagály különböző magas, vagy napi csak egy dagály.",O1:"Napi összetevő (25,82 óra), főleg a Hold deklinációjából. A K1-gyel együtt adja a vegyes és napi dagályokat.",P1:"Napi összetevő (24,07 óra) a Nap deklinációjából, a K1 párja.",Q1:"Napi összetevő (26,87 óra) a Hold ellipszispályájából, az O1 finomítása."};
 // n=név, c=ország, la/lo, M,S,H,D,g = becsült paraméterek; o = hivatalos állandók [összetevő, amplitúdó m, G fok]
 var P=[
-{n:"Burntcoal Head (Fundy-öböl)",c:"Kanada",la:45.35,lo:-64,M:5.8,S:1.1,H:0.5,D:0.2,g:100},
+{n:"Burntcoat Head (Fundy-öböl)",c:"Kanada",la:45.35,lo:-64,M:5.8,S:1.1,H:0.5,D:0.2,g:100},
 {n:"Avonmouth (Bristol-csatorna)",c:"Egyesült Királyság",la:51.5,lo:-2.7,M:4.3,S:1.4,H:6.4,D:0.1,g:90},
 {n:"Saint-Malo",c:"Franciaország",la:48.65,lo:-2,M:4.0,S:1.5,H:6,D:0.1,g:90},
 {n:"Dover",c:"Egyesült Királyság",la:51.1,lo:1.3,M:2.2,S:0.7,H:11.2,D:0.1,g:90},
@@ -226,6 +280,7 @@ function setPort(i){
  $("info").innerHTML="<tr><td>Adatforrás</td><td>"+(p.o?'<span class="badge ok">hivatalos – '+p.src+'</span>':'<span class="badge est">becsült</span>')+"</td></tr><tr><td>Hely</td><td>"+p.c+" ("+num(p.la,2)+"°, "+num(p.lo,2)+"°)</td></tr><tr><td>M2 amplitúdó</td><td>"+num(Mm,2)+" m</td></tr><tr><td>S2 amplitúdó</td><td>"+num(Sm,2)+" m</td></tr><tr><td>Szizígiaár-hullámmagasság (2·(M2+S2))</td><td>≈ "+num(2*(Mm+Sm),1)+" m</td></tr><tr><td>Kisdagály-hullámmagasság (2·(M2−S2))</td><td>≈ "+num(2*(Mm-Sm),1)+" m</td></tr><tr><td>Forma-tényező F=(K1+O1)/(M2+S2)</td><td>"+num(F,2)+"</td></tr>";
  $("type").innerHTML="<p>Típus: <b>"+t+"</b></p>";
  $("gm").href="https://www.google.com/maps?q="+p.la+","+p.lo;
+ var ol=OFF[i];$("ofl").innerHTML=ol?'<a href="'+ol[1]+'" target="_blank" rel="noopener">'+ol[0]+'</a>':'ehhez a kikötőhöz nem tettem be ellenőrzött hivatkozást, keresd a saját ország hidrográfiai szolgálatánál.';
  $("dn").textContent=p.o?"Hivatalos állandók ("+p.src+", láb→méter átváltva, G = Greenwich-fáziskésés):":"Becsült állandók (nem hivatalosak): az M2 és S2 fázisát a becsült dagálykésésből (HWI = "+num(p.H,1)+" h) számoltam: G = 28,984°/h · HWI − 2·hosszúság.";
  $("ct").innerHTML="<tr><th>Összetevő</th><th>Mit jelent?</th><th>H (m)</th><th>Relatív</th><th>G (°)</th></tr>"+c.map(function(x){return"<tr><td><b>"+x[0]+"</b></td><td><small>"+CD[x[0]]+"</small></td><td>"+num(x[1],3)+"</td><td>"+Math.round(x[1]/Mm*100)+"%</td><td>"+num(x[2],1)+"</td></tr>"}).join("");
  var big=c.slice().sort(function(u,v){return v[1]-u[1]})[0];
@@ -298,7 +353,7 @@ function draw(){
  sv+='<circle cx="'+X(tMin)+'" cy="'+Y(height(p,ms))+'" r="4" fill="#e03c3c"/><text x="'+(L+3)+'" y="'+(T+9)+'" font-size="9" fill="var(--mut)">vízszint (m) a középszinthez képest</text>';
  $("ch").innerHTML=sv;drawCh2(days,s0);if(v3on&&sc3)upd3(ms,a,p,ec,fm,fs);$("pl").innerHTML='<small>'+(pl||"Ebben az időszakban nincs negyedfázis.")+'</small>';
 }
-var v3on=false,sc3=null,R3={},base3=null,v3day=-1,v3p=-1,cam3={az:0.6,el:0.45,d:15};
+var v3on=false,sc3=null,R3={},base3=null,v3day=-1,v3p=-1,cam3={az:0.6,el:0.45,d:26};
 function load3(cb){
  if(window.THREE)return cb();
  var s=document.createElement('script');
@@ -316,6 +371,10 @@ function cam3set(){
  k.position.set(c.d*Math.cos(c.el)*Math.sin(c.az),c.d*Math.sin(c.el),c.d*Math.cos(c.el)*Math.cos(c.az));
  k.lookAt(0,0,0);R3.ren.render(sc3,k);
 }
+function setLab(sp,t){var u=sp.userData;if(u.t===t)return;u.t=t;var g=u.c.getContext('2d');g.clearRect(0,0,256,64);g.font='bold 30px sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=5;g.strokeStyle='rgba(0,0,0,0.75)';g.strokeText(t,128,32);g.fillStyle=u.col;g.fillText(t,128,32);u.tx.needsUpdate=true}
+function mkLab(T,t,col,w){var c=document.createElement('canvas');c.width=256;c.height=64;var tx=new T.CanvasTexture(c),sp=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthTest:false}));sp.userData={c:c,tx:tx,col:col,t:null};sp.scale.set(w||3.2,(w||3.2)/4,1);sp.renderOrder=10;setLab(sp,t);return sp}
+function mkLine(T,sc,n,col,op){var ge=new T.BufferGeometry();ge.setAttribute('position',new T.BufferAttribute(new Float32Array(3*n),3));var l=new T.Line(ge,new T.LineBasicMaterial({color:col,transparent:true,opacity:op,depthTest:false}));l.frustumCulled=false;l.renderOrder=9;sc.add(l);return l}
+function setPts(l,arr){var q=l.geometry.attributes.position,j;for(j=0;j<arr.length;j++)q.setXYZ(j,arr[j].x,arr[j].y,arr[j].z);q.needsUpdate=true}
 function init3(){
  var box=$('v3c');
  try{
@@ -335,17 +394,21 @@ function init3(){
   var sun=new T.Mesh(new T.SphereGeometry(0.6,24,16),new T.MeshBasicMaterial({color:0xf5b301}));sc.add(sun);
   var shadow=new T.Mesh(new T.CylinderGeometry(1,1,10,32,1,true),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.35,side:T.DoubleSide,depthWrite:false}));sc.add(shadow);
   var eg=new T.Group();eg.rotation.x=EPS;sc.add(eg);
-  var er=new T.Mesh(new T.RingGeometry(5.9,6,96),new T.MeshBasicMaterial({color:0xf5b301,side:T.DoubleSide,transparent:true,opacity:0.7}));er.rotation.x=-Math.PI/2;eg.add(er);
-  var ed=new T.Mesh(new T.CircleGeometry(6,64),new T.MeshBasicMaterial({color:0xf5b301,side:T.DoubleSide,transparent:true,opacity:0.06,depthWrite:false}));ed.rotation.x=-Math.PI/2;eg.add(ed);
+  var er=new T.Mesh(new T.RingGeometry(10.88,11,160),new T.MeshBasicMaterial({color:0xf5b301,side:T.DoubleSide,transparent:true,opacity:0.7}));er.rotation.x=-Math.PI/2;eg.add(er);
+  var ed=new T.Mesh(new T.CircleGeometry(11,96),new T.MeshBasicMaterial({color:0xf5b301,side:T.DoubleSide,transparent:true,opacity:0.06,depthWrite:false}));ed.rotation.x=-Math.PI/2;eg.add(ed);
   var qr=new T.Mesh(new T.RingGeometry(1.55,1.58,64),new T.MeshBasicMaterial({color:0x5db6f2,side:T.DoubleSide}));qr.rotation.x=-Math.PI/2;sc.add(qr);
   sc.add(new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(0,-1.8,0),new T.Vector3(0,1.8,0)]),new T.LineBasicMaterial({color:0xffffff})));
   var orb=new T.Line(new T.BufferGeometry(),new T.LineBasicMaterial({color:0xaaaaaa}));sc.add(orb);
-  R3={cam:cam,ren:ren,earth:earth,mk:mk,wg:wg,moon:moon,sun:sun,sl:sl,shadow:shadow,orb:orb};sc3=sc;
+  var sunL=mkLab(T,'Nap','#ffd24a',3.2),moonL=mkLab(T,'Hold','#f0f0f0',3.2),betaL=mkLab(T,'β','#ffa07a',3.6),eclL=mkLab(T,'ekliptika','#f5b301',3.4);
+  [sunL,moonL,betaL,eclL].forEach(function(s){sc.add(s)});
+  eclL.position.copy(dir3(150,0).multiplyScalar(11.6));
+  var lnSun=mkLine(T,sc,2,0xf5b301,0.85),lnMoon=mkLine(T,sc,2,0xdddddd,0.9),lnProj=mkLine(T,sc,2,0xf5b301,0.9),lnDrop=mkLine(T,sc,2,0xff6b4a,0.9),arc=mkLine(T,sc,25,0xffa07a,1);
+  R3={cam:cam,ren:ren,earth:earth,mk:mk,wg:wg,moon:moon,sun:sun,sl:sl,shadow:shadow,orb:orb,sunL:sunL,moonL:moonL,betaL:betaL,lnSun:lnSun,lnMoon:lnMoon,lnProj:lnProj,lnDrop:lnDrop,arc:arc};sc3=sc;
   var dr=null,cv2=ren.domElement;
   cv2.addEventListener('pointerdown',function(e){dr=[e.clientX,e.clientY];cv2.setPointerCapture(e.pointerId)});
   cv2.addEventListener('pointermove',function(e){if(!dr)return;cam3.az-=(e.clientX-dr[0])*0.01;cam3.el=Math.max(-1.5,Math.min(1.5,cam3.el+(e.clientY-dr[1])*0.01));dr=[e.clientX,e.clientY];cam3set()});
   cv2.addEventListener('pointerup',function(){dr=null});
-  cv2.addEventListener('wheel',function(e){e.preventDefault();cam3.d=Math.max(6,Math.min(30,cam3.d*(1+e.deltaY*0.001)));$('z3').value=cam3.d;cam3set()},{passive:false});
+  cv2.addEventListener('wheel',function(e){e.preventDefault();cam3.d=Math.max(6,Math.min(40,cam3.d*(1+e.deltaY*0.001)));$('z3').value=cam3.d;cam3set()},{passive:false});
   $('z3').addEventListener('input',function(){cam3.d=+this.value;cam3set()});
   window.addEventListener('resize',function(){var w2=box.clientWidth;if(!w2)return;ren.setSize(w2,box.clientHeight);cam.aspect=w2/box.clientHeight;cam.updateProjectionMatrix();cam3set()});
  }catch(err){sc3=null;box.textContent='A 3D nézet nem indítható (a WebGL nem érhető el ezen az eszközön).'}
@@ -357,6 +420,13 @@ function upd3(ms,a,p,ec,fm,fs){
  R3.moon.position.copy(md).multiplyScalar(5*a.rm/384400);
  R3.moon.material.color.setHex(ec>=0?0x8b2a1a:0xdddddd);
  R3.sun.position.copy(sd).multiplyScalar(11);R3.sl.position.copy(sd).multiplyScalar(30);
+ var O=new T.Vector3(0,0,0),mp=R3.moon.position,sp3=R3.sun.position,mr=5*a.rm/384400,pr=dir3(a.lm,0).multiplyScalar(mr*Math.cos(a.bm*D2R)),arcp=[],k;
+ setPts(R3.lnSun,[O,sp3]);setPts(R3.lnMoon,[O,mp]);setPts(R3.lnProj,[O,pr]);setPts(R3.lnDrop,[mp,pr]);
+ for(k=0;k<=24;k++)arcp.push(dir3(a.lm,a.bm*k/24).multiplyScalar(1.9));setPts(R3.arc,arcp);
+ R3.sunL.position.set(sp3.x,sp3.y+1.1,sp3.z);R3.moonL.position.set(mp.x,mp.y+0.85,mp.z);R3.betaL.position.copy(dir3(a.lm,a.bm*0.5).multiplyScalar(2.7));
+ setLab(R3.moonL,ec>=0?'Hold (fogyatkozás)':'Hold');setLab(R3.betaL,'β = '+num(Math.abs(a.bm),1)+'°');
+ var ds=Math.asin(sd.y)/D2R,dm=Math.asin(md.y)/D2R;
+ $('v3i').innerHTML='<b>Nap:</b> ekliptikai hosszúság '+num(mod(a.ls,360),1)+'°, deklináció '+num(Math.abs(ds),1)+'° '+(ds>=0?'északra':'délre')+' az egyenlítőtől (a Nap mindig az ekliptikán jár, β = 0°). <b>Hold:</b> ekliptikai hosszúság '+num(mod(a.lm,360),1)+'°, <b>β = '+num(Math.abs(a.bm),1)+'°</b> az ekliptikától '+(a.bm>=0?'északra':'délre')+', deklináció '+num(Math.abs(dm),1)+'° '+(dm>=0?'északra':'délre')+'. Hold–Nap szögtávolság (elongáció): '+num(mod(a.lm-a.ls,360),0)+'°.';
  R3.shadow.position.copy(an).multiplyScalar(5);R3.shadow.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),an);
  for(i=0;i<pos.count;i++){u=base3[3*i];v=base3[3*i+1];w=base3[3*i+2];
   c1=u*md.x+v*md.y+w*md.z;c2=u*sd.x+v*sd.y+w*sd.z;
@@ -368,7 +438,7 @@ function upd3(ms,a,p,ec,fm,fs){
  cam3set();
 }
 $('b3').addEventListener('click',function(){
- v3on=!v3on;$('v3').style.display=v3on?'block':'none';this.textContent=v3on?'🧊 3D nézet elrejtése':'🧊 3D nézet';
+ v3on=!v3on;$('v3').style.display=v3on?'block':'none';$('g7').classList.toggle('has3',v3on);$('v3n').style.display=v3on?'block':'none';this.textContent=v3on?'🧊 3D nézet elrejtése':'🧊 3D nézet';
  if(!v3on)return;
  if(sc3)draw();else load3(function(){init3();if(sc3)draw()});
 });
