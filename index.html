@@ -153,7 +153,7 @@ tr.er{cursor:pointer}tr.er:hover{background:var(--bg)}
 <p><b id="when"></b> – <span id="astro"></span></p>
 <div id="eb"></div>
 <div class="grid" id="g7"><svg id="sp" viewBox="0 0 360 360" role="img" aria-label="Föld, Hold és Nap felülnézetből"></svg>
-<div><svg id="ch" viewBox="0 0 400 260" role="img" aria-label="Vízszintgörbe holdfázisokkal"></svg><div id="pl"></div><svg id="ch2" viewBox="0 0 400 200" role="img" aria-label="A Hold távolsága és az ekliptikától való eltérése"></svg><small>Piros pont: a kikötő a Földön. Kék vízburok: a Hold és a Nap vonzásából (eltúlozva). A Hold világos fele a Nap felé néz. Az ábra nem méretarányos, a Hold távolságának változása a felülnézeten ötszörösen túlzott. A holdfázisok időpontja ±1 óra pontosságú. <b>Földközelben</b> (kb. 357 000 km) a Hold árapályereje a d³ miatt akár 20–25%-kal nagyobb az átlagosnál. A β a Hold szögtávolsága az ekliptikától (legfeljebb ≈ 5,1°). A <b>csomópontoknál</b> (β = 0) lehet holdfogyatkozás teliholdkor, illetve napfogyatkozás újholdkor.</small></div>
+<div><svg id="ch" viewBox="0 0 400 260" role="img" aria-label="Vízszintgörbe holdfázisokkal"></svg><div id="pl"></div><svg id="ch2" viewBox="0 0 400 200" role="img" aria-label="A Hold távolsága és az ekliptikától való eltérése"></svg><small>Piros pont: a kikötő a Földön. Kék vízburok: a Hold és a Nap vonzásából (eltúlozva). A Hold világos fele a Nap felé néz. Az ábra nem méretarányos, a Hold távolságának változása a felülnézeten ötszörösen túlzott. A holdfázisok időpontja ±1 óra pontosságú. <b>Földközelben</b> (kb. 357 000 km) a Hold árapályereje a d³ miatt akár 20–25%-kal nagyobb az átlagosnál. A β a Hold szögtávolsága az ekliptikától (legfeljebb ≈ 5,1°). A <b>csomópontoknál</b> (β = 0) lehet holdfogyatkozás teliholdkor, illetve napfogyatkozás újholdkor. <b>★ Szuperhold:</b> telihold (vagy újhold) földközel közelében: a Hold távolsága a fázis pillanatában legfeljebb 361 500 km (a küszöb forrásonként 360 000 és 362 000 km között változik, ezért határeseteknél eltérhet a híradásoktól). Ilyenkor a Hold árapályereje a d³ miatt kb. 20–25%-kal nagyobb az átlagosnál, és mivel szizígia is van, ez a <b>különösen nagy dagály</b> (perigeai szizígiaár) esete. A tényleges vízszinttöbblet kikötőnként más, a modellben néhány centiméter–deciméter.</small></div>
 <div id='v3' style='display:none'><div id='v3c' style='width:100%;height:420px;border:1px solid var(--bd);border-radius:10px;background:#0b1220;color:#fff;touch-action:none;overflow:hidden'><p style='padding:12px'>3D nézet betöltése…</p></div>
 <div id='v3i' style='margin:6px 0;font-size:.92rem'></div>
 <div class='row'><label>Nagyítás <input type='range' id='z3' min='6' max='40' step='0.5' value='26'></label></div>
@@ -201,7 +201,7 @@ var E=[
 [Date.UTC(2026,2,3,11,33,43),58.3],[Date.UTC(2028,11,31,16,52,3),71],[Date.UTC(2029,5,26,3,22,5),101.9],[Date.UTC(2029,11,20,22,41,55),54],
 [Date.UTC(2032,3,25,15,13,31),66],[Date.UTC(2032,9,18,19,2,20),47],[Date.UTC(2033,3,14,19,12,31),49],[Date.UTC(2033,9,8,10,55,3),79]
 ];
-var cur=0,tMin=0,playing=false,last=0,series=[],ymax=1,phs=[],rmS=[],bS=[],pgE=[],ndE=[];
+var SUPR=361500,cur=0,tMin=0,playing=false,last=0,series=[],ymax=1,phs=[],rmS=[],bS=[],pgE=[],ndE=[];
 // --- térkép
 var land=[
 [[-168,66],[-140,70],[-95,72],[-80,68],[-62,60],[-55,52],[-66,44],[-76,35],[-81,25],[-90,29],[-97,26],[-105,22],[-117,32],[-124,40],[-125,49],[-140,60]],
@@ -296,7 +296,7 @@ function build(){
  phs=[];var pq=null,pe=0,pt=0,t,a,e,q,b,e2;
  for(i=0;i<=days*24;i++){t=s+i*3600000;a=astro(t);e=mod(a.lm-a.ls,360);q=Math.floor(e/90);
   if(pq!==null&&q!==pq){b=q*90;e2=e;if(q===0&&pq===3){b=360;e2=e+360}
-   phs.push({ms:pt+(b-pe)/(e2-pe)*3600000,q:q})}
+   var fm0=pt+(b-pe)/(e2-pe)*3600000,rr=astro(fm0).rm;phs.push({ms:fm0,q:q,rm:rr,sup:(q===0||q===2)&&rr<=SUPR})}
   pq=q;pe=e;pt=t}
  rmS=[];bS=[];pgE=[];ndE=[];
  for(i=0;i<=n;i++){a=astro(s+i*900000);rmS.push(a.rm);bS.push(a.bm)}
@@ -317,7 +317,7 @@ function draw(){
  var ms=startMs()+tMin*60000,a=astro(ms),p=P[cur],days=+$("dur").value,s0=startMs();
  var th=(280.46061837+360.98564736629*a.d+p.lo),lmR=a.lm*D2R,lsR=a.ls*D2R,el=mod(a.lm-a.ls,360),ec=eclAt(ms),ma=alt(p,a,a.lm);
  $("when").textContent=iso(ms)+" UTC";
- var dt2=a.rm<365000?" – FÖLDKÖZELBEN":a.rm>400000?" – földtávolban":"",bt=Math.abs(a.bm)<0.5?", csomópont közelében":"";
+ var spn=null;phs.forEach(function(f){if(f.sup&&Math.abs(f.ms-ms)<=18*3600000)spn=f});var dt2=spn?" – ★ "+(spn.q===2?"SZUPERHOLD":"SZUPER-ÚJHOLD")+" (a "+(spn.q===2?"telihold":"újhold")+" földközelben)":a.rm<365000?" – FÖLDKÖZELBEN":a.rm>400000?" – földtávolban":"",bt=Math.abs(a.bm)<0.5?", csomópont közelében":"";
  $("astro").textContent="Hold: "+Math.round(a.rm).toLocaleString("hu-HU")+" km"+dt2+" (árapályereje az átlag "+Math.round(Math.pow(384400/a.rm,3)*100)+"%-a), "+phaseName(el)+"; ekliptikától: "+num(a.bm,1)+"° "+(a.bm>=0?"északra":"délre")+bt+"; magasság a kikötőben: "+num(height(p,ms),2)+" m; a Hold ≈ "+num(ma,0)+"° magasan";
  // figyelmeztető sáv
  var bn="",i;
@@ -335,7 +335,7 @@ function draw(){
  '<polygon points="'+pts.join(" ")+'" fill="var(--water)" opacity=".85"/><circle cx="180" cy="180" r="38" fill="#2f6fa8"/>'+
  '<line x1="180" y1="180" x2="'+sx.toFixed(1)+'" y2="'+sy.toFixed(1)+'" stroke="#f5b301" stroke-opacity=".35"/>'+
  '<circle cx="'+sx.toFixed(1)+'" cy="'+sy.toFixed(1)+'" r="11" fill="#f5b301"/><text x="'+sx.toFixed(1)+'" y="'+(sy-15).toFixed(1)+'" text-anchor="middle" font-size="11" fill="var(--tx)">Nap</text>'+
- '<g transform="translate('+mx.toFixed(1)+' '+my.toFixed(1)+')">'+moon+'</g><text x="'+mx.toFixed(1)+'" y="'+(my-14).toFixed(1)+'" text-anchor="middle" font-size="11" fill="var(--tx)">Hold'+(a.rm<365000?' (földközel)':a.rm>400000?' (földtávol)':'')+'</text><text x="'+mx.toFixed(1)+'" y="'+(my+22).toFixed(1)+'" text-anchor="middle" font-size="9" fill="var(--mut)">β '+num(a.bm,1)+'°</text>'+
+ '<g transform="translate('+mx.toFixed(1)+' '+my.toFixed(1)+')">'+moon+'</g><text x="'+mx.toFixed(1)+'" y="'+(my-14).toFixed(1)+'" text-anchor="middle" font-size="11" fill="var(--tx)">Hold'+(spn?' ★ '+(spn.q===2?'szuperhold':'szuper-újhold'):a.rm<365000?' (földközel)':a.rm>400000?' (földtávol)':'')+'</text><text x="'+mx.toFixed(1)+'" y="'+(my+22).toFixed(1)+'" text-anchor="middle" font-size="9" fill="var(--mut)">β '+num(a.bm,1)+'°</text>'+
  '<line x1="180" y1="180" x2="'+px.toFixed(1)+'" y2="'+py.toFixed(1)+'" stroke="#e03c3c" stroke-width="1"/><circle cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" r="4.5" fill="#e03c3c"/>'+
  '<text x="180" y="352" text-anchor="middle" font-size="9" fill="var(--mut)">felülnézet az ekliptikáról; a sötét sáv a Föld árnyéka</text>';
  // görbe
@@ -346,8 +346,8 @@ function draw(){
  E.forEach(function(e){var m0=(e[0]-e[1]*30000-s0)/60000,m1=(e[0]+e[1]*30000-s0)/60000;if(m1<0||m0>days*1440)return;var v=vis(p,e);
   sv+='<rect x="'+X(Math.max(0,m0))+'" y="'+T+'" width="'+Math.max(2,X(Math.min(days*1440,m1))-X(Math.max(0,m0)))+'" height="'+ph+'" fill="'+(v.lv?'#c0392b':'#888')+'" opacity="'+(v.lv?.3:.18)+'"/>'});
  var pl="";
- phs.forEach(function(f){var mm=(f.ms-s0)/60000;x=X(mm);sv+='<line x1="'+x+'" x2="'+x+'" y1="'+T+'" y2="'+(T+ph)+'" stroke="var(--mut)" stroke-dasharray="2 3"/><text x="'+x+'" y="'+(T-6)+'" text-anchor="middle" font-size="12">'+PN[f.q].slice(0,2)+'</text>';
-  pl+="<div>"+PN[f.q]+": "+iso(f.ms).slice(5)+" UTC</div>"});
+ phs.forEach(function(f){var mm=(f.ms-s0)/60000;x=X(mm);sv+='<line x1="'+x+'" x2="'+x+'" y1="'+T+'" y2="'+(T+ph)+'" stroke="var(--mut)" stroke-dasharray="2 3"/><text x="'+x+'" y="'+(T-6)+'" text-anchor="middle" font-size="12">'+PN[f.q].slice(0,2)+(f.sup?'<tspan font-size="9" fill="#e03c3c"> ★</tspan>':'')+'</text>';
+  pl+="<div>"+PN[f.q]+": "+iso(f.ms).slice(5)+" UTC"+(f.sup?" – <b>★ "+(f.q===2?"szuperhold":"szuper-újhold")+"</b> ("+Math.round(f.rm/1000)+" ezer km)":"")+"</div>"});
  series.forEach(function(h,j){d+=(j?"L":"M")+X(j*15).toFixed(1)+","+Y(h).toFixed(1)});
  sv+='<path d="'+d+'" fill="none" stroke="var(--ac)" stroke-width="2"/><line x1="'+X(tMin)+'" x2="'+X(tMin)+'" y1="'+T+'" y2="'+(T+ph)+'" stroke="#e03c3c" stroke-width="1.5"/>';
  sv+='<circle cx="'+X(tMin)+'" cy="'+Y(height(p,ms))+'" r="4" fill="#e03c3c"/><text x="'+(L+3)+'" y="'+(T+9)+'" font-size="9" fill="var(--mut)">vízszint (m) a középszinthez képest</text>';
@@ -456,6 +456,7 @@ function drawCh2(days,s0){
  bS.forEach(function(v,j){d2+=(j?"L":"M")+X(j*15).toFixed(1)+","+Y2(v).toFixed(1)});
  s+='<path d="'+d+'" fill="none" stroke="var(--ac2)" stroke-width="2"/><path d="'+d2+'" fill="none" stroke="var(--ac)" stroke-width="2"/>';
  pgE.forEach(function(e){x=X(e.i*15);y=Y1(e.v);var pg=e.t==="földközel";s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="4" fill="'+(pg?"#e03c3c":"#2e9e5b")+'"/><text x="'+x.toFixed(1)+'" y="'+(y+(pg?13:-7)).toFixed(1)+'" text-anchor="'+an(x)+'" font-size="9" fill="var(--tx)">'+e.t+" "+num(e.v/1000,0)+'</text>'});
+ phs.forEach(function(f){if(!f.sup)return;x=X((f.ms-s0)/60000);y=Y1(f.rm);s+='<path d="M'+x.toFixed(1)+' '+(y-9).toFixed(1)+'l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="#f5b301" stroke="#b8860b" stroke-width=".6"/><text x="'+x.toFixed(1)+'" y="'+(y-14).toFixed(1)+'" text-anchor="'+an(x)+'" font-size="9" fill="var(--tx)">'+(f.q===2?'szuperhold':'szuper-újhold')+'</text>'});
  ndE.forEach(function(e){x=X(e.i*15);s+='<circle cx="'+x.toFixed(1)+'" cy="'+Y2(0)+'" r="4" fill="#8e44ad"/><text x="'+x.toFixed(1)+'" y="'+(Y2(0)+(e.up?-7:13))+'" text-anchor="'+an(x)+'" font-size="9" fill="var(--tx)">'+(e.up?"felszálló":"leszálló")+' csomópont</text>'});
  s+='<line x1="'+X(tMin)+'" x2="'+X(tMin)+'" y1="'+T1+'" y2="'+(T2+h2)+'" stroke="#e03c3c" stroke-width="1.2"/>';
  if(rmS[idx]!==undefined)s+='<circle cx="'+X(tMin)+'" cy="'+Y1(rmS[idx])+'" r="3" fill="#e03c3c"/><circle cx="'+X(tMin)+'" cy="'+Y2(bS[idx])+'" r="3" fill="#e03c3c"/>';
