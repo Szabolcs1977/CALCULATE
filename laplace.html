@@ -43,12 +43,12 @@ small{color:var(--mut)}
 <main>
 <p><a href="index.html">← Vissza az árapály-előrejelző főoldalra</a></p>
 <h1>🌀 A Laplace-féle árapály-egyenletek</h1>
-<p>Pierre-Simon Laplace 1776-ban írta fel az egyenleteket, amelyekkel az óceán árapályra adott válaszát lehet leírni egy forgó gömbön. Az oldal három animációval mutatja meg, mit „tudnak” ezek az egyenletek: miért lehet egy öböl rezonátor, miért kering az árapály-hullám egy pont körül, és miért torzul a hullám sekély vízben.</p>
-<p class="note">⚠️ Szemléltető modellek: az egyenletek egyszerűsített, ideális medencékre vonatkozó megoldásait mutatják, nem valódi kikötők előrejelzését. A paraméterek (méretek, mélységek) hozzávetőleges, illusztratív értékek.</p>
+<p>Pierre-Simon Laplace 1776-ban írta fel azokat az egyenleteket, amelyekkel az óceán árapályra adott válasza leírható egy forgó gömbön. Villamosmérnökként ismerős terepen jársz: ezek lényegében a <b>távvezeték-egyenletek</b> (távíróegyenletek) forgó, gömbi változatban. A vízsebesség az áramnak, a vízszint a feszültségnek felel meg, a súrlódás soros ellenállás, a Coriolis-erő pedig a két sebességkomponenst keresztbe csatoló girátorszerű tag. Az oldal három animációval mutatja meg, mit „tudnak” az egyenletek: miért lehet egy öböl rezonátor, miért kering az árapály-hullám egy pont körül, és miért torzul a hullám sekély vízben.</p>
+<p class="note">⚠️ <b>Fontos:</b> ezek szemléltető modellek. Az egyenletek egyszerűsített, ideális medencékre érvényes megoldásait mutatják, nem valódi kikötők előrejelzését. A paraméterek (méretek, mélységek) hozzávetőleges, illusztratív értékek.</p>
 
 <section class="card">
 <h2>1. Az egyenletek, tagokra bontva</h2>
-<p>A sekélyvízi (hosszúhullám-) közelítésben, lineáris súrlódással:</p>
+<p>Sekélyvízi (hosszúhullám-) közelítésben, lineáris súrlódással így néznek ki, az egyes tagok színével együtt:</p>
 <div class="f"><span class="t-acc">∂u/∂t</span> <span class="t-cor">− 2Ω·sin φ · v</span> = <span class="t-prs">− g/(a·cos φ) · ∂(ζ − ζ<sub>eq</sub>)/∂λ</span> <span class="t-fr">− r·u</span></div>
 <div class="f"><span class="t-acc">∂v/∂t</span> <span class="t-cor">+ 2Ω·sin φ · u</span> = <span class="t-prs">− g/a · ∂(ζ − ζ<sub>eq</sub>)/∂φ</span> <span class="t-fr">− r·v</span></div>
 <div class="f"><span class="t-cont">∂ζ/∂t + 1/(a·cos φ) · [ ∂(h·u)/∂λ + ∂(h·v·cos φ)/∂φ ] = 0</span></div>
@@ -60,19 +60,19 @@ small{color:var(--mut)}
 <span class="tg t-cont">folytonosság</span> a víz nem tűnik el: ahol összetorlódik, ott emelkedik a szint
 </p>
 <p><small>u, v: vízsebesség kelet/észak felé; ζ: a tengerfelszín emelkedése; ζ<sub>eq</sub>: az egyensúlyi árapály (a gerjesztés); h: mélység; a: a Föld sugara; g: nehézségi gyorsulás; Ω = 7,292·10<sup>-5</sup> rad/s: a Föld forgása; φ, λ: szélesség és hosszúság; r: súrlódási együttható.</small></p>
-<p>Három animáció következik, mindegyik az egyenletek más-más tagját emeli ki:</p>
+<p>Három animáció következik, mindegyik az egyenletek más-más tagját emeli ki. Mindegyiket állíthatod a csúszkákkal, és bármikor megállíthatod:</p>
 <ul>
-<li><b>A.</b> gyorsulás + nyomásgradiens + folytonosság + súrlódás (Coriolis nélkül): <i>rezonancia egy csatornában</i>.</li>
-<li><b>B.</b> a Coriolis-tag hatása: <i>az amfidromikus pont</i>.</li>
-<li><b>C.</b> a nemlineáris tagok hatása: <i>torzulás sekély vízben</i>.</li>
+<li><b>A.</b> gyorsulás + nyomásgradiens + folytonosság + súrlódás (Coriolis nélkül): <i>rezonancia egy csatornában</i>, mint egy negyedhullámú vonal vagy egy soros rezgőkör.</li>
+<li><b>B.</b> a Coriolis-tag hatása: <i>az amfidromikus pont</i>, vagyis egy forgó hullám, amelynek közepén nincs kitérés.</li>
+<li><b>C.</b> a nemlineáris tagok hatása: <i>torzulás sekély vízben</i>, mint egy túlvezérelt erősítő felharmonikusai.</li>
 </ul>
 </section>
 
 <section class="card" id="sa">
 <h2>A. Rezonancia egy csatornában (Fundy-öböl-szerű medence)</h2>
-<p>Egy dimenzióban, Coriolis nélkül az egyenletek egyetlen hullámegyenletté állnak össze:</p>
+<p>Egy dimenzióban, Coriolis nélkül az egyenletek egyetlen hullámegyenletté állnak össze, ez pontosan a veszteséges távvezeték hullámegyenlete:</p>
 <div class="f">∂²ζ/∂t² + r·∂ζ/∂t = c² · ∂²ζ/∂x², &nbsp; c = √(g·h)</div>
-<p>Az öböl bejáratán (jobbra) a nyílt tenger a gerjesztés (ζ = cos ωt), a bal oldali végén fal van (u = 0). Az egyenlet stacionárius megoldása zárt alakban megadható: ζ(x) = cos(k′x) / cos(k′L), ahol k′² = (ω² + iωr)/c². Ha a periódus közel van az öböl <b>negyedhullám-sajátperiódusához</b> T₀ = 4L/c, a nevező majdnem nulla lesz, vagyis az öböl <b>rezonál</b>: a tenger kis mozgatására is nagy a válasz.</p>
+<p>Az öböl bejáratán (jobbra) a nyílt tenger a gerjesztés (ζ = cos ωt), ez olyan, mint egy feszültséggenerátor. A bal oldali végén fal van (u = 0), ez a vonal nyitott vége (I = 0). A stacionárius megoldás zárt alakban megadható: ζ(x) = cos(k′x) / cos(k′L), ahol k′² = (ω² + iωr)/c². Ha a periódus közel van az öböl <b>negyedhullám-sajátperiódusához</b> T₀ = 4L/c, a nevező majdnem nulla lesz, vagyis az öböl <b>rezonál</b>: egy kis gerjesztésre nagy a válasz, ahogy egy λ/4 hosszú, nyitott végű vonal végén is feszültségmaximum alakul ki. A súrlódás a veszteség, ez szabja meg a rezonanciacsúcs magasságát, vagyis a jósági tényezőt.</p>
 <div class="grid">
 <div>
 <label>Hossz: <span class="val" id="aLv"></span> km <input type="range" id="aL" min="40" max="800" step="5" value="310"></label>
@@ -90,12 +90,12 @@ small{color:var(--mut)}
 <svg id="aTs" viewBox="0 0 640 150" role="img" aria-label="A gerjesztés és az öböl végi vízszint 48 órán át"></svg>
 <svg id="aRc" viewBox="0 0 640 170" role="img" aria-label="Rezonanciagörbe: az erősítés a periódus függvényében"></svg>
 <p><small>Fent: az öböl oldalnézete (a vízszintes irány az öböl hossza, a függőleges kitérés erősen eltúlzott). Fehér nyilak: a vízsebesség. Középen: a tenger szintje a bejáratnál (szürke) és a vízszint az öböl végén (kék) 48 órán át. Lent: a rezonanciagörbe, vagyis hányszoros az öböl végi amplitúdó a bejárati amplitúdóhoz képest, a gerjesztés periódusának függvényében. A piros pont a mostani beállítás. A súrlódás növelése lecsökkenti és kiszélesíti a csúcsot.</small></p>
-<p><b>Mit tanít?</b> A kikötő harmonikus állandói (amplitúdó <i>A</i> és késés <i>G</i>) a <i>medence</i> tulajdonságai: ugyanaz a Hold más öbölben más választ ad. A Bay of Fundy vízének sajátperiódusa kb. 13 óra, közel az M2 12,42 órájához, ezért itt a legnagyobb a világon a vízszintkülönbség (kb. 16 m). A Fundy-szerű beállítással ez jól látszik: az erősítés a bejárati amplitúdó sokszorosa.</p>
+<p><b>Mit tanít?</b> A kikötő harmonikus állandói (amplitúdó <i>A</i> és késés <i>G</i>) a <i>medence</i> tulajdonságai, az átviteli függvényének egy-egy pontja: ugyanaz a Hold más öbölben más választ ad, ahogy ugyanaz a generátor más hálózaton. A Fundy-öböl vízének sajátperiódusa kb. 13 óra, közel az M2 12,42 órájához, ezért itt a legnagyobb a világon a vízszintkülönbség (kb. 16 m). A Fundy-szerű beállításnál ez jól látszik: az erősítés a bejárati amplitúdó sokszorosa. Próbáld ki: ha növeled a súrlódást, ellapul és kiszélesedik a csúcs, ahogy egy rezgőkörnél a soros ellenállás növelésekor.</p>
 </section>
 
 <section class="card" id="sb">
 <h2>B. A Coriolis-tag: az amfidromikus pont</h2>
-<p>Ha a medence széles, a Coriolis-tag (2Ω·sin φ) elfordítja az áramlást, és az árapály-hullám nem egyszerűen előre-hátra mozog, hanem <b>körbefut egy pont körül</b>. Ebben a pontban (amfidromikus pont) az árapály amplitúdója nulla, tőle távolodva nő. A hullám az északi féltekén az óramutató járásával ellentétesen, a délin azzal egyezően kering. A hatás mértékét a <b>Rossby-sugár</b> adja:</p>
+<p>Ha a medence széles, a Coriolis-tag (2Ω·sin φ) elfordítja az áramlást, és az árapály-hullám nem egyszerűen előre-hátra mozog, hanem <b>körbefut egy pont körül</b>. Villamos nyelven: két, térben és időben is 90°-kal eltolt állóhullám összege forgó hullámot ad, ahogy a háromfázisú rendszerben a forgó mező. A pont közepén (az amfidromikus pontban) az árapály amplitúdója nulla, tőle távolodva nő. A hullám az északi féltekén az óramutató járásával ellentétesen, a délin azzal egyezően kering. A hatás mértékét a <b>Rossby-sugár</b> adja:</p>
 <div class="f">R = √(g·h) / |2Ω·sin φ|</div>
 <div class="grid">
 <div>
@@ -106,15 +106,15 @@ small{color:var(--mut)}
 </div>
 <div class="wrap"><canvas id="amc" width="200" height="200"></canvas><svg id="amo" viewBox="0 0 200 200" role="img" aria-label="Amfidromikus rendszer: a dagály körbefut a középpont körül"></svg></div>
 </div>
-<p><small>Szín: kék = apály (alacsony vízszint), narancs = dagály, fehér = középszint. A szaggatott kör a Rossby-sugarat jelöli, a sugárirányú vonalak az árapály időpontját (a dagály ennyi órával érkezik a Hold áthaladása után, egy teljes M2 periódus 12,42 óra). A modell szemléletes séma: az amplitúdóprofilt tanh(r/R) alakkal közelítem; a valódi (Taylor-féle) megoldás Bessel-függvényekkel írható le, és a medence alakjától függ. Az óceánokban több ilyen pont van, pl. az Északi-tengeren, ahol a part mentén keringő hullám a dagály időpontját is adja.</small></p>
-<p><b>Mit tanít?</b> Az egyenlítőn (φ = 0) a Coriolis-tag eltűnik, és nincs forgás. Minél közelebb vagyunk a sarkokhoz és minél sekélyebb a víz, annál kisebb a Rossby-sugár, vagyis annál „szorosabb” a körbefutás. Ez az oka, hogy két kikötő, amely közel van egymáshoz, de a pont két oldalán fekszik, <i>órákkal</i> eltérő időben kap dagályt.</p>
+<p><small>Szín: kék = apály (alacsony vízszint), narancs = dagály, fehér = középszint. A szaggatott kör a Rossby-sugarat jelöli, a sugárirányú vonalak az árapály időpontját (a dagály ennyi órával érkezik a Hold áthaladása után, egy teljes M2 periódus 12,42 óra). A modell szemléletes séma: az amplitúdóprofilt tanh(r/R) alakkal közelítem. A valódi (Taylor-féle) megoldás Bessel-függvényekkel írható le, és a medence alakjától függ. Az óceánokban több ilyen pont van, pl. az Északi-tengeren, ahol a part mentén keringő hullám a dagály időpontját is adja.</small></p>
+<p><b>Mit tanít?</b> Az egyenlítőn (φ = 0) a Coriolis-tag eltűnik, és nincs forgás. Minél közelebb vagyunk a sarkokhoz és minél sekélyebb a víz, annál kisebb a Rossby-sugár, vagyis annál „szorosabb” a körbefutás. Ezért kaphat két kikötő, amely közel van egymáshoz, de a pont két oldalán fekszik, <i>órákkal</i> eltérő időben dagályt.</p>
 </section>
 
 <section class="card" id="sc">
 <h2>C. A nemlineáris tagok: torzulás sekély vízben</h2>
-<p>A fenti egyenletek lineárisak, de a valóságban a hullám sebessége a vízmélységtől függ: c = √(g(h + ζ)). A dagály csúcsa mélyebb vízben halad, ezért <b>gyorsabb</b>, mint a hullámvölgy. Ez az egyenletek nemlineáris tagjából jön (u·∂u/∂x és ζ·∂u/∂x). Egy egyszerű, előre haladó hullámra a megoldás a karakterisztikák módszerével:</p>
+<p>A fenti egyenletek lineárisak, de a valóságban a hullám sebessége a vízmélységtől függ: c = √(g(h + ζ)). A dagály csúcsa mélyebb vízben halad, ezért <b>gyorsabb</b>, mint a hullámvölgy. Ez az egyenletek nemlineáris tagjából jön (u·∂u/∂x és ζ·∂u/∂x), és pont az a jelenség, ami egy nemlineáris távvezetéken (például telítődő induktivitású vonalon) a jel meredekebbé válását okozza. Egy egyszerű, előre haladó hullámra a megoldás a karakterisztikák módszerével:</p>
 <div class="f">x(ξ, t) = ξ + 1,5 · c₀ · (ζ₀(ξ)/h) · t, &nbsp; ζ(x, t) = ζ₀(ξ)</div>
-<p>A hullám eleje <b>meredekebbé</b> válik, hátulja <b>laposabbá</b>: a dagály rövid ideig emelkedik, hosszan apad. Ha már tovább nem fér be az egyenletbe a lejtő (a görbe függőleges lesz), a hullám <b>megtörik</b>, és tidal bore (árapály-hullámfal) alakul ki, ahogy pl. a kanadai Petitcodiac folyóban.</p>
+<p>A hullám eleje <b>meredekebbé</b> válik, hátulja <b>laposabbá</b>: a dagály rövid ideig emelkedik, hosszan apad. Ha a lejtő már nem fér be az egyenletbe (a görbe függőleges lesz), a hullám <b>megtörik</b>, és tidal bore (árapály-hullámfal) alakul ki, ahogy például a kanadai Petitcodiac folyóban.</p>
 <div class="grid">
 <div>
 <label>Mélység h: <span class="val" id="cHv"></span> m <input type="range" id="cH" min="5" max="50" step="1" value="15"></label>
@@ -124,8 +124,8 @@ small{color:var(--mut)}
 <div class="kv"><div>Hullámhossz λ = c₀·T<b id="cL"></b></div><div>Megtörés ideje t<sub>b</sub><b id="cTb"></b></div><div>Emelkedés / apadás (egy ponton)<b id="cRF"></b></div><div>M4/M2 amplitúdóarány<b id="cM4"></b></div></div>
 </div>
 <svg id="cSv" viewBox="0 0 640 210" role="img" aria-label="Egy hullámprofil torzulása a haladás közben"></svg>
-<p><small>A hullámprofil (M2 periódusú hullám, T = 12,42 óra) a haladás közben, a hullámmal együtt mozgó vonatkoztatási rendszerben. A szaggatott vonal az eredeti, torzulatlan szinuszhullám. A piros szakasz a megtörés utáni, fizikailag már nem érvényes alak. Az M4/M2 arány a torzulás Fourier-felbontásából jön: a torz hullám ugyanazt tartalmazza, mint egy M2 hullám plusz egy kétszeres frekvenciájú M4 hullám, ezért szerepel az M4 a kikötők harmonikus állandói között (pl. New Yorkban és San Franciscóban is).</small></p>
-<p><b>Mit tanít?</b> A sekélyvízi összetevők (M4, M6, MS4…) a nemlineáris tagokból erednek, ezért egy lineáris, „tiszta” összetevőkre bontás ott kevésbé jó. Folyótorkolatokban a dagály emelkedése rövidebb, az apály hosszabb lesz, ahogy az animáció is mutatja.</p>
+<p><small>A hullámprofil (M2 periódusú hullám, T = 12,42 óra) a haladás közben, a hullámmal együtt mozgó vonatkoztatási rendszerben. A szaggatott vonal az eredeti, torzulatlan szinuszhullám. A piros szakasz a megtörés utáni, fizikailag már nem érvényes alak. Az M4/M2 arány a torzulás Fourier-felbontásából jön: a torz hullám egy M2 alaphullámból és egy kétszeres frekvenciájú M4 összetevőből áll. Ez a <b>második felharmonikus</b>, a torzítási tényező (THD) megfelelője, ezért szerepel az M4 a kikötők harmonikus állandói között (pl. New Yorkban és San Franciscóban is).</small></p>
+<p><b>Mit tanít?</b> A sekélyvízi összetevők (M4, M6, MS4…) a nemlineáris tagokból erednek: ez a rendszer torzítása, felharmonikusok és keverési termékek (pl. M2 + S2 = MS4) jelennek meg. Ezért ott kevésbé jó a lineáris, „tiszta” összetevőkre bontás. Folyótorkolatokban a dagály emelkedése rövidebb, az apály hosszabb lesz, ahogy az animáció is mutatja.</p>
 </section>
 
 <section class="card">
@@ -134,7 +134,7 @@ small{color:var(--mut)}
 <li>Laplace árapály-egyenletei: a sekélyvízi egyenletek a forgó gömbön (Laplace 1775–76); a rezonancia-, a Rossby-sugár- és a karakterisztikás megoldás szokásos tankönyvi levezetések.</li>
 <li>A Fundy-öböl és az Ungava-öböl rezonanciája (a kb. 13 órás sajátperiódus és a 16 m-es árapály): <a href="https://tides.gc.ca/en/about-tides-and-currents" target="_blank" rel="noopener">Canadian Hydrographic Service</a>.</li>
 <li>A méretek és paraméterek <b>szemléltető értékek</b>. A valódi medencék alakja és mélysége sokkal bonyolultabb, ezért a valós előrejelzés harmonikus állandókra vagy számítógépes óceánmodellekre épül.</li>
-<li>A súrlódás a modellekben lineáris. A valóságban a fenéksúrlódás nemlineáris.</li>
+<li>A súrlódás a modellekben lineáris (valódi ellenállásnak felel meg). A valóságban a fenéksúrlódás nemlineáris, a sebesség négyzetével arányos.</li>
 </ul>
 <p><a href="index.html">← Vissza az árapály-előrejelző főoldalra</a></p>
 </section>
