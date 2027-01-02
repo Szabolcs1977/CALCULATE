@@ -20,7 +20,7 @@ h1{font-size:1.8rem;margin:.2em 0}h2{font-size:1.25rem;margin:0 0 .5em;color:var
 .grid.has3 #sp{grid-area:1/1}.grid.has3 #v3{grid-area:1/2}.grid.has3{align-items:start}.grid.has3>div:not(#v3):not(#v3n){grid-area:2/1/3/3}.grid.has3>#v3n{grid-area:3/1/4/3}
 @media(max-width:720px){.grid.has3 #sp,.grid.has3 #v3,.grid.has3>div:not(#v3):not(#v3n){grid-area:auto}.grid.has3>#v3n{grid-area:auto}}
 @media(max-width:720px){.grid{grid-template-columns:1fr}}
-select,input[type=date]{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+select,input[type=date]{max-width:100%;font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
 input[type=range]{width:100%}
 button,a.btn{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:.95rem;cursor:pointer;text-decoration:none;display:inline-block}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
@@ -158,6 +158,19 @@ tr.er{cursor:pointer}tr.er:hover{background:var(--bg)}
 <div id='v3i' style='margin:6px 0;font-size:.92rem'></div>
 <div class='row'><label>Nagyítás <input type='range' id='z3' min='6' max='40' step='0.5' value='26'></label></div>
 </div><div id='v3n' style='display:none'><small>Húzással forgatható. Kék héj: az óceáni árapály-dudorok (a Hold és a Nap vonzásából, eltúlozva), a dudor tengelye a deklináció miatt kibillen az egyenlítőből. Szürke gömb: a Hold, sárga gömb: a Nap (a Földtől sárga vonal vezet hozzá, a nagy sárga gyűrű a Nap látszólagos pályája, az ekliptika). A Hold pályájának szöge az ekliptikával (β): a narancs ív a Föld környékén a Hold iránya és az ekliptika síkjára vetített iránya között, a piros vonal a Hold és a sík közötti távolság. Sárga gyűrű: az ekliptika síkja, kék gyűrű: a Föld egyenlítője, szürke vonal: a Hold pályája (ahol átmegy a sárga gyűrűn, ott a csomópont). Sötét henger: a Föld árnyéka (a Hold vörösre sötétedik, ha teljesen belép). Piros pont: a kikötő. Méretek és távolságok nem valósághűek. A 3D nézet a three.js-t a cdnjs-ről tölti be, ehhez internetkapcsolat kell.</small></div></div>
+</section>
+<section class="card" id="calc">
+<h2>8. Számszerűen: mit ad a Hold és a Nap ebben a pillanatban?</h2>
+<p>Ez a blokk az előző animáció aktuális pillanatát számolja ki, csak az alapképletekkel. Az értékek az animációval együtt változnak; a gombbal megállíthatod, a csúszkával pedig bármelyik időpontra odaléphetsz.</p>
+<div class="row"><button id="play2" type="button">▶ Lejátszás</button><label style="flex:1;min-width:200px">Idő <input type="range" id="tm2" min="0" max="4320" step="10" value="0" aria-label="Idő (számolás)"></label></div>
+<p><b id="c7when"></b> – <span id="c7ph"></span></p>
+<div class="f">Árapály-gyorsulás: a<sub>t</sub> ≈ 2·G·M·R / d³ &nbsp;&nbsp; Egyensúlyi dagályhullám (dudor–völgy): h = (3/2)·(M / M<sub>F</sub>)·(R / d)³·R</div>
+<div class="tw"><table id="c7t"></table></div>
+<p><b>Együttes hatás.</b> A Hold és a Nap dagályhulláma is félnapos, ezért a két hullám összege az elongáció θ szögétől (Hold–Nap szög a Földről nézve) függ:</p>
+<div class="f">h<sub>össz</sub> = √( h<sub>H</sub>² + h<sub>N</sub>² + 2·h<sub>H</sub>·h<sub>N</sub>·cos 2θ )</div>
+<div id="c7r"></div>
+<svg id="c7b" viewBox="0 0 400 64" role="img" aria-label="Az együttes dagály a kvadratúra és a szizígia között"></svg>
+<small>Egyensúlyi (statikus) dagály: a valódi óceán ennek többszörösét vagy töredékét adja a medence alakja és rezonanciája miatt (lásd 4. szakasz, az összetevők táblázata és a Laplace-aloldal). A G = 6,674·10<sup>-11</sup> m³/(kg·s²), M<sub>H</sub> = 7,342·10<sup>22</sup> kg, M<sub>N</sub> = 1,989·10<sup>30</sup> kg, M<sub>F</sub> = 5,972·10<sup>24</sup> kg, R = 6371 km. A d távolság a Hold és a Nap pillanatnyi távolsága a fenti csillagászati modellből. A Nap és a Hold deklinációját itt nem vesszük figyelembe.</small>
 </section>
 </main>
 <script>
@@ -313,10 +326,41 @@ function phaseName(e){var a=e/360*29.53;
  if(a<1.8||a>27.7)return"újhold (szizígia)";if(a<5.6)return"növekvő sarló";if(a<9.2)return"első negyed (kvadratúra)";if(a<13)return"növekvő hold";
  if(a<16.7)return"telihold (szizígia)";if(a<20.4)return"fogyó hold";if(a<24)return"utolsó negyed (kvadratúra)";return"fogyó sarló"}
 function eclAt(ms){for(var i=0;i<E.length;i++)if(Math.abs(ms-E[i][0])<=E[i][1]*30000)return i;return-1}
+function calc7(a,el,ms){
+ var G=6.674e-11,MH=7.342e22,MN=1.989e30,MF=5.972e24,R=6.371e6,AU=1.495979e11,g0=9.80665;
+ function f(x,n){return num(x,n)}
+ function sci(x,n){var e=Math.floor(Math.log(Math.abs(x))/Math.LN10),m=x/Math.pow(10,e);return num(m,n)+"·10<sup>"+e+"</sup>"}
+ var dH=a.rm*1000,dN=a.rs*AU;
+ var aH=G*MH/(dH*dH),aN=G*MN/(dN*dN),tH=2*G*MH*R/Math.pow(dH,3),tN=2*G*MN*R/Math.pow(dN,3);
+ function hh(M,d){return 1.5*M/MF*Math.pow(R/d,3)*R}
+ var hH=hh(MH,dH),hN=hh(MN,dN),hH0=hh(MH,384400e3),hN0=hh(MN,AU),tH0=2*G*MH*R/Math.pow(384400e3,3),tN0=2*G*MN*R/Math.pow(AU,3);
+ var th=mod(el,360),c2=Math.cos(2*th*D2R),A=Math.sqrt(Math.max(0,hH*hH+hN*hN+2*hH*hN*c2)),mx=hH+hN,mn=Math.abs(hH-hN);
+ $("c7when").textContent=iso(ms)+" UTC";
+ $("c7ph").textContent="Hold–Nap szög (elongáció) θ = "+f(th,1)+"°, "+phaseName(th);
+ $("play2").textContent=playing?"⏸ Szünet":"▶ Lejátszás";
+ var t2=$("tm2");if(+t2.max!==+$("tm").max)t2.max=$("tm").max;t2.value=tMin;
+ $("c7t").innerHTML='<tr><th></th><th>Hold</th><th>Nap</th></tr>'+
+ '<tr><td>Távolság d</td><td>'+Math.round(a.rm).toLocaleString("hu-HU")+' km</td><td>'+Math.round(a.rs*149597870.7).toLocaleString("hu-HU")+' km</td></tr>'+
+ '<tr><td>Vonzás a Föld középpontján, a = G·M / d²</td><td>'+sci(aH,2)+' m/s²</td><td>'+sci(aN,2)+' m/s²</td></tr>'+
+ '<tr><td>Árapály-gyorsulás, a<sub>t</sub> = 2·G·M·R / d³</td><td>'+sci(tH,2)+' m/s²</td><td>'+sci(tN,2)+' m/s²</td></tr>'+
+ '<tr><td>a<sub>t</sub> a nehézségi gyorsulás (g = 9,81 m/s²) hányada</td><td>'+sci(tH/g0,2)+'</td><td>'+sci(tN/g0,2)+'</td></tr>'+
+ '<tr><td>Az átlagos távolsághoz képest</td><td>'+Math.round(tH/tH0*100)+'%</td><td>'+Math.round(tN/tN0*100)+'%</td></tr>'+
+ '<tr><td>Egyensúlyi dagályhullám h (dudor–völgy)</td><td><b>'+f(hH,3)+' m</b></td><td><b>'+f(hN,3)+' m</b></td></tr>'+
+ '<tr><td>A Hold hatása a Napéhoz képest</td><td colspan="2">h<sub>H</sub> / h<sub>N</sub> = '+f(hH/hN,2)+' &nbsp; (a Hold közelebbi, ezért d³ miatt erősebb, pedig a Nap tömege 27 millió szorosa)</td></tr>';
+ $("c7r").innerHTML='<div class="f">cos 2θ = cos(2·'+f(th,1)+'°) = '+f(c2,2)+'</div>'+
+ '<div class="f">h<sub>össz</sub> = √( '+f(hH,3)+'² + '+f(hN,3)+'² + 2·'+f(hH,3)+'·'+f(hN,3)+'·('+f(c2,2)+') ) = <b>'+f(A,3)+' m</b></div>'+
+ '<p>Szizígiánál (θ = 0° vagy 180°, cos 2θ = 1) ennyi lenne: h<sub>H</sub> + h<sub>N</sub> = <b>'+f(mx,3)+' m</b>. Kvadratúránál (θ = 90° vagy 270°, cos 2θ = −1): h<sub>H</sub> − h<sub>N</sub> = <b>'+f(mn,3)+' m</b>. A mostani érték a szizígia-maximum <b>'+Math.round(A/mx*100)+'%-a</b>, és '+f(A/ (hH0+hN0),2)+'-szorosa az átlagos távolságokkal számolt szizígia-maximumnak ('+f(hH0+hN0,3)+' m).</p>';
+ var W=400,x0=20,x1=380,X=function(v){return x0+(x1-x0)*(v-mn)/(mx-mn||1)},s='';
+ s+='<line x1="'+x0+'" x2="'+x1+'" y1="30" y2="30" stroke="var(--bd)" stroke-width="8" stroke-linecap="round"/>';
+ s+='<circle cx="'+X(A).toFixed(1)+'" cy="30" r="7" fill="#e03c3c"/>';
+ s+='<text x="'+x0+'" y="54" font-size="10" fill="var(--tx)" text-anchor="start">kvadratúra: '+f(mn,2)+' m</text><text x="'+x1+'" y="54" font-size="10" fill="var(--tx)" text-anchor="end">szizígia: '+f(mx,2)+' m</text>';
+ s+='<text x="'+Math.min(Math.max(X(A),60),340).toFixed(1)+'" y="14" font-size="11" fill="var(--tx)" text-anchor="middle">most: '+f(A,2)+' m</text>';
+ $("c7b").innerHTML=s;
+}
 function draw(){
  var ms=startMs()+tMin*60000,a=astro(ms),p=P[cur],days=+$("dur").value,s0=startMs();
  var th=(280.46061837+360.98564736629*a.d+p.lo),lmR=a.lm*D2R,lsR=a.ls*D2R,el=mod(a.lm-a.ls,360),ec=eclAt(ms),ma=alt(p,a,a.lm);
- $("when").textContent=iso(ms)+" UTC";
+ $("when").textContent=iso(ms)+" UTC";calc7(a,el,ms);
  var spn=null;phs.forEach(function(f){if(f.sup&&Math.abs(f.ms-ms)<=18*3600000)spn=f});var dt2=spn?" – ★ "+(spn.q===2?"SZUPERHOLD":"SZUPER-ÚJHOLD")+" (a "+(spn.q===2?"telihold":"újhold")+" földközelben)":a.rm<365000?" – FÖLDKÖZELBEN":a.rm>400000?" – földtávolban":"",bt=Math.abs(a.bm)<0.5?", csomópont közelében":"";
  $("astro").textContent="Hold: "+Math.round(a.rm).toLocaleString("hu-HU")+" km"+dt2+" (árapályereje az átlag "+Math.round(Math.pow(384400/a.rm,3)*100)+"%-a), "+phaseName(el)+"; ekliptikától: "+num(a.bm,1)+"° "+(a.bm>=0?"északra":"délre")+bt+"; magasság a kikötőben: "+num(height(p,ms),2)+" m; a Hold ≈ "+num(ma,0)+"° magasan";
  // figyelmeztető sáv
@@ -470,6 +514,8 @@ function tick(t){
 }
 $("play").addEventListener("click",function(){playing=!playing;this.textContent=playing?"⏸ Szünet":"▶ Lejátszás";last=0;if(playing)requestAnimationFrame(tick)});
 $("tm").addEventListener("input",function(){tMin=+this.value;draw()});
+$("tm2").addEventListener("input",function(){tMin=+this.value;$("tm").value=tMin;draw()});
+$("play2").addEventListener("click",function(){$("play").click()});
 $("d0").addEventListener("change",function(){tMin=0;$("tm").value=0;build()});
 $("dur").addEventListener("change",build);
 $("d0").value=new Date().toISOString().slice(0,10);

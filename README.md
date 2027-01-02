@@ -8,6 +8,7 @@ Magyar nyelvű, interaktív oktatóoldal az apályról és a dagályról. Önál
 - Az összetevők (M2, S2, N2, K2, K1, O1, P1, Q1) magyarázata a kiválasztott kikötőre
 - Szizígia és kvadratúra (nagy- és kisdagály) animáció
 - Föld–Hold–Nap animáció holdfázisokkal, a Hold földközelségével és az ekliptikától való eltérésével
+- Szuperhold-jelölés az animációban, és egy számszerű blokk: a Hold és a Nap árapályhatása az animáció pillanatában, alapképletekkel
 - Teljes holdfogyatkozások jelölése, kikötőnkénti láthatósággal
 - Opcionális 3D nézet (three.js)
 - Aloldal (`laplace.html`): a Laplace-féle árapály-egyenletek három animációval (öböl-rezonancia, amfidromikus pont, nemlineáris torzulás)
